@@ -9,7 +9,9 @@ A day-by-day plan to be ready for SWE, AI/ML and Forward Deployed Engineer inter
 - **14 – 31 Jan, 2.5 h a day.** 1 h DSA plus 1.5 h of one subject. Sundays 17, 24 and 31 Jan are 3 h mock interviews.
 - 34 days, 326 items to tick, 104 YouTube videos and playlists.
 
-The tracker saves ticks and notes in the browser you use (localStorage), so each browser keeps its own progress.
+## Sync across browsers
+
+The tracker always saves in the browser you use. To see the same progress everywhere, click **Sync across browsers** at the top of the site and follow the steps. In short: create a fine-grained GitHub token that can only read and write the contents of the private repo `interview-roadmap-data`, then paste it once in each browser. Progress is stored in `progress.json` in that private repo. When two browsers change the same day, the newer change wins.
 
 ## Files
 

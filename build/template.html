@@ -96,6 +96,16 @@ textarea{width:100%;min-height:120px;padding:12px;border-radius:12px;border:1.5p
 .res a:last-child{border-bottom:0}
 input[type=search]{width:100%;max-width:420px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:16px}
 [hidden]{display:none!important}
+.sync{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sbtn{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:13px}
+dialog{max-width:560px;width:calc(100% - 32px);border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:22px 24px}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog ol{padding-left:20px;margin:8px 0}dialog li{margin:4px 0}
+dialog label{display:block;font-weight:600;margin:14px 0 6px}
+dialog input[type=password]{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+dialog .fine{font-size:13px;color:var(--mut)}
+.err{color:var(--claret);font-weight:600;min-height:1em;margin:8px 0 0}
 @media(max-width:700px){.stats{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:7.5em minmax(0,1fr) 3em}}
 @media(prefers-reduced-motion:no-preference){.bar .f,.chip .fill,.tile .p{transition:all .35s ease}}
 </style>
@@ -104,7 +114,7 @@ input[type=search]{width:100%;max-width:420px;min-height:44px;padding:0 14px;bor
 <header class="band"><div class="wrap">
  <div class="top">
   <div><h1>Interview-ready by 31 Jan</h1><p class="sub">29 Dec to 31 Jan · one focus a day: DSA, SWE &amp; system design, AI/ML or FDE · <a href="https://rajryadav4.github.io/interview-roadmap/Interview-Ready%20by%2031%20Jan.pdf" target="_blank" rel="noopener">Download the PDF</a></p></div>
-  <p class="save" id="save">Saving in this browser</p>
+  <div class="sync"><p class="save" id="save">Saving in this browser</p><button class="sbtn" id="syncbtn" hidden>Sync across browsers</button></div>
  </div>
  <div class="stats">
   <div class="big" id="pct">0%<small>of 326 items done</small></div>
@@ -114,6 +124,29 @@ input[type=search]{width:100%;max-width:420px;min-height:44px;padding:0 14px;bor
   <a href="#today" id="nav-today">Day</a><a href="#map" id="nav-map">Topic map</a><a href="#journal" id="nav-journal">Notes</a><a href="#resources" id="nav-resources">Videos</a>
  </nav>
 </div></header>
+
+<dialog id="sd" aria-labelledby="sdh">
+ <h2 id="sdh">Sync across browsers</h2>
+ <div id="sd-off">
+  <p>Your ticks and notes save to a private file in your GitHub repo <b>interview-roadmap-data</b>, so every browser you connect shows the same progress. Do this once in each browser.</p>
+  <ol>
+   <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token on GitHub</a>. Name it, and pick an expiry after 31 Jan.</li>
+   <li>Repository access: <b>Only select repositories</b>, then pick <b>interview-roadmap-data</b>.</li>
+   <li>Permissions, Repository permissions: set <b>Contents</b> to <b>Read and write</b>. Generate the token.</li>
+   <li>Paste it below.</li>
+  </ol>
+  <label for="tok">Token</label>
+  <input type="password" id="tok" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+  <p class="fine">The token is kept only in this browser and can open only your progress repo.</p>
+  <p class="err" id="sderr" role="alert"></p>
+  <div class="row"><button class="btn solid" id="tokgo">Connect</button><button class="btn" data-close>Cancel</button></div>
+ </div>
+ <div id="sd-on" hidden>
+  <p>This browser syncs with <b>interview-roadmap-data/progress.json</b> on your GitHub. <span id="sdlast"></span></p>
+  <p class="fine">It syncs a few seconds after each change, when you come back to the tab, and every 90 seconds while it's open.</p>
+  <div class="row"><button class="btn solid" id="syncnow">Sync now</button><button class="btn" id="tokoff">Disconnect this browser</button><button class="btn" data-close>Close</button></div>
+ </div>
+</dialog>
 
 <section class="band" style="padding-block:4px 8px"><div class="wrap"><div class="strip" id="strip" aria-label="Days"></div></div></section>
 
@@ -248,7 +281,8 @@ function go(i){ cur=Math.max(0,Math.min(P.days.length-1,i)); if(location.hash!==
 let db=null, uid=null, synced=false; const timers={}, busy={}, again={}, dirty={};
 function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function persist(date){
-  saveLocal(); dirty[date]=1;
+  day(date).t=Date.now(); saveLocal(); dirty[date]=1;
+  if(ghTok){ clearTimeout(ghTimer); ghTimer=setTimeout(()=>{ ghTimer=null; ghSync(); }, 2500); }
   if(!db||!uid) return;
   clearTimeout(timers[date]);
   timers[date]=setTimeout(()=>write(date), 600);
@@ -283,6 +317,91 @@ $("copy").addEventListener("click", async ()=>{
   setTimeout(()=>$("copy").textContent="Copy all notes", 1800);
 });
 addEventListener("hashchange", route);
+
+/* GitHub sync: progress.json in a private repo, for the copy hosted outside Claude */
+const GH={owner:"rajryadav4", repo:"interview-roadmap-data", path:"progress.json", key:"irj31-gh-token"};
+const ghUrl=`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
+let ghTok=null, ghSha=null, ghTimer=null, ghBusy=false, ghAgain=false, ghLast=0;
+try{ ghTok=localStorage.getItem(GH.key); }catch(e){}
+const b64e=s=>{ const b=new TextEncoder().encode(s); let r=""; for(let i=0;i<b.length;i+=0x8000) r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(r); };
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const filled=x=>!!x && (Object.keys(x.c||{}).length>0 || !!(x.n||"").trim());
+function ghFetch(method, body, tok=ghTok){
+  return fetch(ghUrl,{method, cache:"no-store", headers:{Authorization:`Bearer ${tok}`, Accept:"application/vnd.github+json",
+    "X-GitHub-Api-Version":"2022-11-28", ...(body?{"Content-Type":"application/json"}:{})}, body:body?JSON.stringify(body):undefined});
+}
+async function ghPull(){
+  const r=await ghFetch("GET");
+  if(r.status===404){ ghSha=null; return {}; }
+  if(!r.ok) throw Object.assign(new Error("pull"),{status:r.status});
+  const j=await r.json(); ghSha=j.sha;
+  try{ const v=JSON.parse(b64d(j.content||"")); return (v&&v.days)||{}; }catch(e){ return {}; }
+}
+function ghMerge(remote){
+  let changed=false, ahead=false;
+  new Set([...Object.keys(remote),...Object.keys(S)]).forEach(dt=>{
+    const r=remote[dt], l=S[dt], rt=r?.t||0, lt=l?.t||0;
+    if(r && rt>lt){ S[dt]={c:{...(r.c||{})}, n:r.n||"", t:rt}; changed=true; }
+    else if(l && (lt>rt || (!r && filled(l)))) ahead=true;
+  });
+  return {changed, ahead};
+}
+function refreshAll(){ stats(); P.days.forEach((_,i)=>patchChip(i)); if(!$("v-today").hidden) renderDay(); else route(); }
+function ghStatus(t){ $("save").textContent=t; }
+async function ghSync(){
+  if(!ghTok) return;
+  if(ghBusy){ ghAgain=true; return; }
+  ghBusy=true; ghStatus("Syncing with GitHub…");
+  try{
+    for(let attempt=0; attempt<3; attempt++){
+      const {changed, ahead}=ghMerge(await ghPull());
+      if(changed){ saveLocal(); refreshAll(); }
+      if(!ahead) break;
+      const days={}, now=Date.now();
+      Object.keys(S).forEach(dt=>{ const x=S[dt]; if(!x.t && filled(x)) x.t=now; if(x.t) days[dt]={c:x.c||{}, n:x.n||"", t:x.t}; });
+      saveLocal();
+      const r=await ghFetch("PUT",{message:"Update progress", content:b64e(JSON.stringify({v:2, days})), ...(ghSha?{sha:ghSha}:{})});
+      if(r.ok){ ghSha=(await r.json()).content.sha; break; }
+      if(r.status===409||r.status===422) continue;
+      throw Object.assign(new Error("push"),{status:r.status});
+    }
+    ghLast=Date.now(); ghStatus("Synced with GitHub");
+  }catch(e){
+    ghStatus([401,403,404].includes(e.status) ? "GitHub sync stopped: the token was refused. Open Sync." : "Offline: saved in this browser, will sync later");
+  }
+  ghBusy=false; if(ghAgain){ ghAgain=false; ghSync(); }
+}
+function sdShow(){
+  $("sd-off").hidden=!!ghTok; $("sd-on").hidden=!ghTok; $("sderr").textContent=""; $("tok").value="";
+  $("sdlast").textContent = ghLast ? `Last synced at ${new Date(ghLast).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}.` : "";
+  $("syncbtn").textContent = ghTok ? "Sync settings" : "Sync across browsers";
+}
+if(!window.claude?.use){
+  $("syncbtn").hidden=false; sdShow();
+  $("syncbtn").addEventListener("click", ()=>{ sdShow(); $("sd").showModal(); });
+  $("sd").addEventListener("click", e=>{ if(e.target.closest("[data-close]")) $("sd").close(); });
+  $("tokgo").addEventListener("click", async ()=>{
+    const t=$("tok").value.trim(); if(!t){ $("sderr").textContent="Paste the token first."; return; }
+    $("tokgo").disabled=true; $("sderr").textContent="Checking…";
+    try{
+      const r=await ghFetch("GET", null, t);
+      if(r.status===401) $("sderr").textContent="GitHub says that token isn't valid. Copy it again.";
+      else if(r.status===403||r.status===404) $("sderr").textContent="That token can't open interview-roadmap-data. Check steps 2 and 3.";
+      else if(!r.ok) $("sderr").textContent="GitHub answered "+r.status+". Try again in a minute.";
+      else { ghTok=t; try{ localStorage.setItem(GH.key,t); }catch(e){} $("sd").close(); sdShow(); ghSync(); }
+    }catch(e){ $("sderr").textContent="Couldn't reach GitHub. Check your connection."; }
+    $("tokgo").disabled=false;
+  });
+  $("syncnow").addEventListener("click", async ()=>{ await ghSync(); sdShow(); });
+  $("tokoff").addEventListener("click", ()=>{ ghTok=null; ghSha=null; try{ localStorage.removeItem(GH.key); }catch(e){} $("sd").close(); sdShow(); ghStatus("Saving in this browser"); });
+  document.addEventListener("visibilitychange", ()=>{
+    if(!ghTok) return;
+    if(document.visibilityState==="visible") ghSync();
+    else if(ghTimer){ clearTimeout(ghTimer); ghTimer=null; ghSync(); }
+  });
+  setInterval(()=>{ if(ghTok && document.visibilityState==="visible") ghSync(); }, 90000);
+  if(ghTok) ghSync();
+}
 
 stats(); strip(); renderDay(); route();
 
