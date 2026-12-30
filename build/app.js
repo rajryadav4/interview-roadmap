@@ -2,7 +2,7 @@
 const P = JSON.parse(document.getElementById("plan").textContent);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const TR = ["dsa", "swe", "ai", "fde"];
+const TR = Object.keys(P.order);
 const T = P.topics, I = P.items, D = P.days;
 const IN_CLAUDE = !!window.claude?.use;
 const hm = m => { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} h ${r} m` : `${h} h`) : `${r} m`; };
@@ -170,10 +170,11 @@ function curve([x1, y1], [x2, y2], tall, skip) {
   if (tall) { const d = (y2 - y1) * .42, off = skip ? 64 : 0; return `M${x1} ${y1}C${x1 + off} ${y1 + d} ${x2 + off} ${y2 - d} ${x2} ${y2}`; }
   const d = (x2 - x1) * .42; return `M${x1} ${y1}C${x1 + d} ${y1} ${x2 - d} ${y2} ${x2} ${y2}`;
 }
-const links = tr => P.order[tr].flatMap(id => T[id].needs.map(n => [n, id]));
+// A topic can need one from another map. The panel lists those, and the lines stay within this map
+const links = tr => P.order[tr].flatMap(id => T[id].needs.filter(n => T[n].track === tr).map(n => [n, id]));
 const skip = (a, b) => T[b].pos[0] - T[a].pos[0] > 1;
 function up(id, s = new Set()) { T[id].needs.forEach(n => { if (!s.has(n)) { s.add(n); up(n, s); } }); return s; }
-const opens = id => P.order[T[id].track].filter(x => T[x].needs.includes(id));
+const opens = id => P.study.filter(x => T[x].needs.includes(id));
 const nowTopics = () => new Set(real >= 0 ? D[real].topics : []);
 
 function drawNet() {
@@ -181,7 +182,7 @@ function drawNet() {
   const tall = innerWidth <= 860, cs = P.order[G.tr].map(i => T[i].pos[0]), rs = P.order[G.tr].map(i => T[i].pos[1]);
   const step = 140, H = tall ? Math.max(...cs) * step + 150 : Math.round(Math.max(480, Math.min(700, (Math.max(...rs) - Math.min(...rs)) * 108 + 170)));
   const same = G.for === G.tr && G.tall === tall, to = same && G.W === W ? null : tall ? layout(G.tr, W, step, true, 0, 50) : layout(G.tr, W, H - 48, false, 74, 50);
-  if (to && !same) G.p = to;
+  if (to && !same) { cancelAnimationFrame(raf); G.p = to; } // a slide still running would bring back the old map's positions
   Object.assign(G, {W, H, tall, for: G.tr});
   if (to && same) { $("svg").setAttribute("height", H); glide(to); paintNet(); return; }
   el.style.setProperty("--c", `var(--${G.tr})`);

@@ -3,11 +3,12 @@
 **Open the tracker:** https://rajryadav4.github.io/interview-roadmap/
 **Download the PDF:** [Interview-Ready by 31 Jan.pdf](https://rajryadav4.github.io/interview-roadmap/Interview-Ready%20by%2031%20Jan.pdf)
 
-A day-by-day plan for software engineering, AI / ML and forward deployed engineer interviews, from 29 Dec 2026 to 31 Jan 2027.
+A day-by-day plan for software engineering, AI / ML and forward deployed engineer interviews, from 29 Dec 2026 to 31 Jan 2027, then a week of AI projects up to 7 Feb.
 
 - **29 Dec – 13 Jan, 6 h a day:** one subject a day. DSA days follow the NeetCode roadmap: watch the videos that teach the idea, then solve that topic's problems.
 - **14 – 30 Jan, 3 h a day:** half DSA, half one other subject.
 - **17, 24 and 31 Jan:** mock interviews. 31 Dec is a light day.
+- **1 – 7 Feb, 3 h a day:** AI projects. A RAG app with scores, an agent with its own MCP server, and scores for [Weatherproof](https://github.com/rajryadav4/weatherproof).
 
 ## What's in the tracker
 
@@ -15,8 +16,8 @@ A day-by-day plan for software engineering, AI / ML and forward deployed enginee
 |---|---|
 | Day | Today's videos, problems and exercises, each with its links, plus a 20-minute timer, key ideas and your notes |
 | Map | Topics as a network. Each dot is a video or problem, and lines light up when a topic is finished |
-| Videos | 182 teaching videos and 150 solution videos, by topic, in study order |
-| Notes | Your notes, plus key ideas, common mistakes, interview lines and tips for all 69 topics |
+| Videos | 214 teaching videos and 150 solution videos, by topic, in study order |
+| Notes | Your notes, plus key ideas, common mistakes, interview lines and tips for all 85 topics |
 
 ## Where the order comes from
 
@@ -26,6 +27,7 @@ A day-by-day plan for software engineering, AI / ML and forward deployed enginee
 | Software engineering | [roadmap.sh](https://roadmap.sh/computer-science), [System Design Primer](https://github.com/donnemartin/system-design-primer), [awesome-low-level-design](https://github.com/ashishps1/awesome-low-level-design), [Hello Interview](https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction) |
 | AI / ML | [roadmap.sh](https://roadmap.sh/ai-engineer), [LLM Course](https://github.com/mlabonne/llm-course), [Machine Learning Interviews](https://github.com/alirezadir/Machine-Learning-Interviews), [AI Engineering Field Guide](https://github.com/alexeygrigorev/ai-engineering-field-guide) |
 | FDE | No standard roadmap exists, so it's based on working FDEs' talks and interview write-ups |
+| AI projects | [CodeWithHarry's AI engineer roadmap for 2027](https://www.youtube.com/watch?v=qi95XCEGgrA), on the parts January doesn't cover |
 
 Videos were picked on views, likes and community recommendations, and checked as live on 29 Dec 2026.
 
@@ -35,7 +37,7 @@ Progress is always saved in the browser you use. To see it everywhere, select **
 
 ## Changing the plan
 
-Everything is in `build/content/`: `dsa.py`, `dsa_videos.py`, `swe.py`, `ai.py`, `fde.py` and `tips.py`. Then run:
+Everything is in `build/content/`: `dsa.py`, `dsa_videos.py`, `swe.py`, `ai.py`, `fde.py`, `ship.py` (AI projects) and `tips.py`. Then run:
 
 ```bash
 pip install reportlab

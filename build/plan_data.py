@@ -1,6 +1,6 @@
-"""Builds plan.json: every day, topic, video, problem and note for 29 Dec 2026 to 31 Jan 2027.
+"""Builds plan.json: every day, topic, video, problem and note for 29 Dec 2026 to 7 Feb 2027.
 
-Content lives in content/: dsa.py (NeetCode roadmap order), swe.py, ai.py, fde.py and tips.py.
+Content lives in content/: dsa.py (NeetCode roadmap order), swe.py, ai.py, fde.py, ship.py (AI projects) and tips.py.
 """
 import datetime as dt
 import json
@@ -8,13 +8,13 @@ import os
 import re
 import sys
 
-from content import ai, dsa, fde, swe
+from content import ai, dsa, fde, ship, swe
 from content.dsa_videos import VIDEOS
 from content.tips import TIPS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-START, END, PHASE2 = dt.date(2026, 12, 29), dt.date(2027, 1, 31), dt.date(2027, 1, 14)
-MODULES = {"swe": swe, "ai": ai, "fde": fde}
+START, END, PHASE2, PHASE3 = dt.date(2026, 12, 29), dt.date(2027, 2, 7), dt.date(2027, 1, 14), dt.date(2027, 2, 1)
+MODULES = {"swe": swe, "ai": ai, "fde": fde, "ship": ship}
 
 # Phase 1 days that aren't DSA: (date, subject, slot, DSA topics to review first, or a video to start early)
 OTHER = [("2026-12-30", "swe", "P1-1", ["arrays"]), ("2027-01-02", "ai", "P1-1", ["two-pointers", "stack"]),
@@ -31,6 +31,9 @@ MOCKS = {"2027-01-17": ("Mock: software engineer", ["Two coding problems, 45 min
          "2027-01-24": ("Mock: AI / ML and FDE", ["ML system design, 45 minutes", "LLM, RAG and agent questions, 30 minutes",
                         "Decomposition, 45 minutes", "SQL, 30 minutes", "Write down every mistake and what you'd do next time"]),
          "2027-01-31": ("Final mock", ["Coding, system design and behavioral, back to back", "Read through your list of mistakes", "Rest. You're ready."])}
+
+# After the final mock: one AI project slot a day, P3-1 on 1 Feb to P3-7 on 7 Feb
+SHIP = {(PHASE3 + dt.timedelta(days=i)).isoformat(): f"P3-{i + 1}" for i in range((END - PHASE3).days + 1)}
 
 ITEMS, TOPICS = {}, {}
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:44].strip("-")
@@ -116,6 +119,9 @@ def build():
             rest = topic_blocks(focus, slot); mine = dsa_blocks(steps); extra = [b for b in mine if b.get("opt")]
             blocks = [b for b in mine if not b.get("opt")] + rest + extra
             theme, dots = f"{short} + {MODULES[focus].THEMES[slot]}", ["dsa", focus]
+        elif iso in SHIP:
+            focus, dots, slot = "ship", ["ship"], SHIP[iso]
+            blocks, theme = topic_blocks(focus, slot), ship.THEMES[slot]
         else:
             theme, focus, dots = "A light day", "review", ["review"]
             blocks = [plain(iso, "light", "Look back", 120, ["Solve 3 problems again from Arrays & Hashing, without help", "Read your notes from the last two days",
@@ -129,7 +135,7 @@ def build():
                     if i not in TOPICS[t]["days"]: TOPICS[t]["days"].append(i)
         if date < PHASE2: topics.sort(key=lambda t: TOPICS[t]["track"] != focus)
         days.append({"date": iso, "label": f"{date:%a} {date.day} {date:%b}", "long": long, "focus": focus, "dots": dots, "theme": theme,
-                     "phase": 1 if date < PHASE2 else 2, "minutes": sum(b["minutes"] for b in blocks), "topics": topics, "blocks": blocks})
+                     "phase": 1 if date < PHASE2 else 2 if date < PHASE3 else 3, "minutes": sum(b["minutes"] for b in blocks), "topics": topics, "blocks": blocks})
 
     placed = [x for x in ITEMS if x in NC]
     assert len(placed) == len(NC) == 150, "every NeetCode 150 problem must appear once"
@@ -139,13 +145,13 @@ def build():
         if v["track"] == "dsa": v["items"].sort(key=lambda x: (order[ITEMS[x]["k"]], ITEMS[x].get("opt", 0)))
         for n in v["needs"]:
             assert min(TOPICS[n]["days"]) <= min(v["days"]), f"{t} is scheduled before {n}, which it needs"
-    order = {k: [t for t, v in TOPICS.items() if v["track"] == k] for k in ("dsa", "swe", "ai", "fde")}
+    order = {k: [t for t, v in TOPICS.items() if v["track"] == k] for k in ("dsa", *MODULES)}
     study = sorted(TOPICS, key=lambda t: (min(TOPICS[t]["days"]), days[min(TOPICS[t]["days"])]["topics"].index(t)))
     return {"start": START.isoformat(), "end": END.isoformat(),
-            "tracks": {"dsa": "DSA", "swe": "SWE", "ai": "AI / ML", "fde": "FDE & SQL"},
-            "short": {"dsa": "DSA", "swe": "SWE", "ai": "AI/ML", "fde": "FDE", "mock": "Mock", "review": "Light"},
+            "tracks": {"dsa": "DSA", "swe": "SWE", "ai": "AI / ML", "fde": "FDE & SQL", "ship": "AI projects"},
+            "short": {"dsa": "DSA", "swe": "SWE", "ai": "AI/ML", "fde": "FDE", "ship": "Build", "mock": "Mock", "review": "Light"},
             "focus": {"dsa": "DSA day", "swe": "SWE and system design day", "ai": "AI / ML day", "fde": "FDE, SQL and behavioral day",
-                      "mock": "Mock interview day", "review": "Light day"},
+                      "ship": "AI projects day", "mock": "Mock interview day", "review": "Light day"},
             "source": {k: m.SOURCE for k, m in MODULES.items()},
             "order": order, "study": study, "topics": TOPICS, "items": ITEMS, "days": days, "tips": TIPS, "method": dsa.METHOD,
             "count": {k: [x for t in ids for x in TOPICS[t]["items"] if not ITEMS[x].get("opt")] for k, ids in order.items()},

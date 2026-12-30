@@ -1,17 +1,19 @@
 {
  "start": "2026-12-29",
- "end": "2027-01-31",
+ "end": "2027-02-07",
  "tracks": {
   "dsa": "DSA",
   "swe": "SWE",
   "ai": "AI / ML",
-  "fde": "FDE & SQL"
+  "fde": "FDE & SQL",
+  "ship": "AI projects"
  },
  "short": {
   "dsa": "DSA",
   "swe": "SWE",
   "ai": "AI/ML",
   "fde": "FDE",
+  "ship": "Build",
   "mock": "Mock",
   "review": "Light"
  },
@@ -20,13 +22,15 @@
   "swe": "SWE and system design day",
   "ai": "AI / ML day",
   "fde": "FDE, SQL and behavioral day",
+  "ship": "AI projects day",
   "mock": "Mock interview day",
   "review": "Light day"
  },
  "source": {
   "swe": "The order follows [roadmap.sh](https://roadmap.sh/computer-science), the [System Design Primer](https://github.com/donnemartin/system-design-primer) and [Hello Interview](https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction).",
   "ai": "The order follows [roadmap.sh](https://roadmap.sh/ai-engineer) and the [LLM Course](https://github.com/mlabonne/llm-course). The design problems follow [Machine Learning Interviews](https://github.com/alirezadir/Machine-Learning-Interviews).",
-  "fde": "There's no standard FDE roadmap, so this path comes from working FDEs' own talks and interview write-ups."
+  "fde": "There's no standard FDE roadmap, so this path comes from working FDEs' own talks and interview write-ups.",
+  "ship": "These seven days follow [CodeWithHarry's AI engineer roadmap for 2027](https://www.youtube.com/watch?v=qi95XCEGgrA), on the parts January doesn't cover. Some topics build on the AI / ML map."
  },
  "order": {
   "dsa": [
@@ -105,6 +109,24 @@
    "integrations",
    "client-sim",
    "deep-dive"
+  ],
+  "ship": [
+   "async-python",
+   "fastapi",
+   "docker-git",
+   "chunking",
+   "hybrid-search",
+   "rag-scores",
+   "project-rag",
+   "langgraph",
+   "pydantic-ai",
+   "mcp-server",
+   "project-agent",
+   "tracing",
+   "local-models",
+   "guardrails",
+   "project-live",
+   "launch"
   ]
  },
  "study": [
@@ -176,7 +198,23 @@
   "bits",
   "aisd-chat",
   "math",
-  "deep-dive"
+  "deep-dive",
+  "async-python",
+  "fastapi",
+  "docker-git",
+  "chunking",
+  "hybrid-search",
+  "rag-scores",
+  "project-rag",
+  "langgraph",
+  "pydantic-ai",
+  "mcp-server",
+  "project-agent",
+  "tracing",
+  "local-models",
+  "guardrails",
+  "project-live",
+  "launch"
  ],
  "topics": {
   "arrays": {
@@ -2093,7 +2131,7 @@
    "code": "",
    "remember": [
     "Cosine similarity compares direction, not length.",
-    "HNSW follows links between neighbors: fast and accurate, but it uses a lot of memory. IVF only searches the closest clusters.",
+    "HNSW hops between neighbors: fast and accurate, but it uses a lot of memory. IVF only searches the closest clusters.",
     "Approximate search gives up a little recall for a lot of speed."
    ],
    "watch": [
@@ -2128,8 +2166,10 @@
    "spot": "\"Build a chatbot over our documents.\" It's one of the most common AI engineering questions.",
    "code": "chunks = split(docs)\nindex.add(embed(chunks))\ntop = index.search(embed(question), 5)\nanswer = llm(question, top)",
    "remember": [
+    "Split documents at headings or paragraphs, not every 500 characters. A table cut in half is hard to find.",
+    "BM25 is the usual keyword search. It finds exact words, such as names and order numbers.",
     "Keyword plus vector search (hybrid) often beats either one alone.",
-    "A reranker reads the top results again and puts the best first.",
+    "A reranker reads the top 20 results again, next to the question, and keeps the best 5.",
     "Measure retrieval by itself. Recall@k asks: was the right passage in the top k?",
     "Ask for citations, and let it say \"I don't know\"."
    ],
@@ -2204,13 +2244,14 @@
     6,
     3.5
    ],
-   "what": "Evals are tests for AI features. Collect real failures, turn them into checks, and run them on every change.",
+   "what": "Tests for AI features. Collect real failures, turn them into checks, and run them on every change.",
    "spot": "\"How do you know your change made it better?\"",
    "code": "",
    "remember": [
     "Read 50 to 100 real outputs first, and sort the failures into types.",
     "Use plain code checks where you can. Use an LLM as judge for the rest, and check it against human labels.",
     "To cut cost: cache prompts, send easy requests to a smaller model, and shorten the context.",
+    "Prompt caching reuses the part of a prompt that stays the same. Semantic caching reuses the answer to a similar question.",
     "Prompt injection is text in a document telling the model what to do. Limit what the model is allowed to do."
    ],
    "watch": [
@@ -2897,6 +2938,632 @@
    ],
    "days": [
     32
+   ]
+  },
+  "async-python": {
+   "track": "ship",
+   "name": "Async Python, types & uv",
+   "label": [
+    "Async Python",
+    "& uv"
+   ],
+   "needs": [],
+   "pos": [
+    0,
+    2.1
+   ],
+   "what": "Async lets one program wait for many slow calls at the same time. Type hints say what each value should be, and Pydantic checks it while the code runs. uv installs packages and remembers each project's exact versions.",
+   "spot": "\"Your code calls an LLM 50 times. How would you speed it up?\"",
+   "code": "async def main(questions):\n    calls = [ask(q) for q in questions]\n    return await asyncio.gather(*calls)\n\nanswers = asyncio.run(main(questions))",
+   "remember": [
+    "Async helps when you're waiting on a network or a database. It doesn't speed up heavy math.",
+    "await pauses this function and lets the others run.",
+    "asyncio.gather runs them together and gives the results back in the order you asked.",
+    "uv add installs a package and writes it down. uv run starts your code with the right versions."
+   ],
+   "watch": [
+    "One ordinary slow call, such as time.sleep or requests.get, blocks everything else. Use the async version.",
+    "50 calls at once can hit a rate limit. A semaphore caps how many run together."
+   ],
+   "say": "These calls are mostly waiting, so I'd run them together and cap how many go at once.",
+   "fact": "async and await arrived in Python 3.5, in 2015.",
+   "items": [
+    "async-python-async-and-await",
+    "async-python-types-that-get-checked-with-pydantic",
+    "async-python-uv-the-faster-pip",
+    "async-python-ask-an-llm-10-questions-one-by-one-then-all"
+   ],
+   "days": [
+    34
+   ]
+  },
+  "fastapi": {
+   "track": "ship",
+   "name": "FastAPI",
+   "label": [
+    "FastAPI"
+   ],
+   "needs": [
+    "async-python"
+   ],
+   "pos": [
+    1,
+    1.7
+   ],
+   "what": "A Python library for web APIs. You write a function with typed inputs, and it checks the input, turns the answer into JSON and makes a docs page.",
+   "spot": "\"Put your model behind an API\", or a take-home that needs a backend.",
+   "code": "class Question(BaseModel):\n    text: str = Field(min_length=3)\n\n@app.post(\"/ask\")\nasync def ask(q: Question):\n    return {\"answer\": await answer(q.text)}",
+   "remember": [
+    "Bad input gets a 422 that says which field is wrong. You don't write that check yourself.",
+    "Every app has a page at /docs where you can try each route.",
+    "Long LLM answers feel faster when you stream them word by word.",
+    "Keep API keys in environment variables, never in the code."
+   ],
+   "watch": [
+    "A slow ordinary call inside async def holds up every other request. Await it, or use a plain def route."
+   ],
+   "say": "I'd check the input at the door, so the rest of the code can trust it.",
+   "fact": "FastAPI runs plain def routes in separate threads, so a slow one doesn't block the others.",
+   "items": [
+    "fastapi-a-rest-api-in-15-minutes",
+    "fastapi-build-an-api-with-two-routes-post-ask-which"
+   ],
+   "days": [
+    34
+   ]
+  },
+  "docker-git": {
+   "track": "ship",
+   "name": "Git, Linux & Docker",
+   "label": [
+    "Git, Linux",
+    "& Docker"
+   ],
+   "needs": [
+    "fastapi"
+   ],
+   "pos": [
+    2,
+    1.7
+   ],
+   "what": "Git keeps the history of your code. Linux is what most servers run. Docker packs your app with everything it needs, so it runs the same on your laptop and on a server.",
+   "spot": "\"It works on my machine\", or \"How would you deploy this?\"",
+   "code": "FROM python:3.12-slim\nCOPY --from=ghcr.io/astral-sh/uv /uv /bin/\nWORKDIR /app\nCOPY pyproject.toml uv.lock ./\nRUN uv sync --frozen --no-install-project\nCOPY . .\nCMD [\"uv\", \"run\", \"fastapi\", \"run\"]",
+   "remember": [
+    "An image is your packed app. A container is one running copy of it.",
+    "Install packages before you copy your code in. Docker then reuses that step, and rebuilds are quick.",
+    "-p 8000:8000 joins a port on your computer to one in the container.",
+    "A Git commit is a snapshot. A branch is a label that points to one.",
+    "On a server you'll mostly use ps, grep, tail -f and curl."
+   ],
+   "watch": [
+    "In a container, listen on 0.0.0.0. On 127.0.0.1 nothing outside can reach your app.",
+    "Never commit .env. If a key gets out, replace it. Deleting the file leaves it in the history."
+   ],
+   "say": "I'd ship it as one container, so what I tested is what runs.",
+   "fact": "Linus Torvalds started Git in April 2005, to manage the Linux source code.",
+   "items": [
+    "docker-git-what-git-is-really-doing",
+    "docker-git-the-linux-commands-you-ll-use",
+    "docker-git-docker-in-12-minutes",
+    "docker-git-write-a-dockerfile-for-your-api-and-run-it-t",
+    "docker-git-make-a-branch-change-one-thing-open-a-pull-r"
+   ],
+   "days": [
+    34
+   ]
+  },
+  "chunking": {
+   "track": "ship",
+   "name": "Reading & splitting documents",
+   "label": [
+    "Splitting",
+    "documents"
+   ],
+   "needs": [
+    "rag"
+   ],
+   "pos": [
+    0,
+    0.2
+   ],
+   "what": "Before you can search a document, you have to read it cleanly and cut it into pieces called chunks. Bad chunks give bad answers, however good the model is.",
+   "spot": "\"Why does the bot miss answers that are clearly in the PDF?\"",
+   "code": "converter = DocumentConverter()\nresult = converter.convert(\"report.pdf\")\ntext = result.document.export_to_markdown()\nchunks = split_on_headings(text)",
+   "remember": [
+    "Split where the meaning changes: headings first, then paragraphs, then sentences.",
+    "A fixed size cuts sentences and tables in half.",
+    "Search small chunks, but give the model the bigger section around the one you found.",
+    "Store the title, page and date with every chunk. Citations and filters need them."
+   ],
+   "watch": [
+    "Plain text from a PDF often mixes up columns and tables. Read five chunks yourself before you go on."
+   ],
+   "say": "Before I change the model, I'd read the chunks it was given.",
+   "fact": "Anthropic's rule of thumb: if everything fits in about 500 pages, skip RAG and put it all in the prompt.",
+   "items": [
+    "chunking-ways-to-split-a-document",
+    "chunking-getting-tables-and-layout-out-of-a-pdf",
+    "chunking-turn-a-pdf-that-has-a-table-into-markdown-wi",
+    "chunking-split-one-long-pdf-two-ways-every-500-tokens"
+   ],
+   "days": [
+    35
+   ]
+  },
+  "hybrid-search": {
+   "track": "ship",
+   "name": "Hybrid search & reranking",
+   "label": [
+    "Hybrid search",
+    "& reranking"
+   ],
+   "needs": [
+    "chunking",
+    "embeddings"
+   ],
+   "pos": [
+    1,
+    0.2
+   ],
+   "what": "Keyword search finds exact words. Vector search finds similar meaning. Run both, merge the lists, then let a slower and more careful model put the best passages on top.",
+   "spot": "\"Search misses product codes and names\", or \"How would you improve retrieval?\"",
+   "code": "def merge(keyword, vector, k=60):\n    score = defaultdict(float)\n    for ids in (keyword, vector):\n        for rank, doc in enumerate(ids, 1):\n            score[doc] += 1 / (k + rank)\n    return sorted(score, key=score.get,\n                  reverse=True)",
+   "remember": [
+    "BM25 scores exact words. Rare words count for more, and a document doesn't win just by being long.",
+    "Reciprocal rank fusion (RRF) merges two lists by position, so you never compare their raw scores.",
+    "A reranker reads the question and one passage together. It's slower, so use it only on the top 20.",
+    "pgvector keeps the vectors in Postgres, next to your other data."
+   ],
+   "watch": [
+    "Postgres's built-in text ranking isn't BM25. It ignores how rare a word is. Extensions add BM25.",
+    "Open a few citations and check they support the sentence. Models sometimes cite the wrong passage."
+   ],
+   "say": "Vector search is weak on order numbers, so I'd add keyword search and measure again.",
+   "fact": "In Anthropic's tests, adding context to each chunk and using both searches cut failed lookups by 49%. A reranker took that to 67%.",
+   "items": [
+    "hybrid-search-keyword-vector-and-hybrid-search",
+    "hybrid-search-build-it-bm25-vectors-merging-and-a-reranker",
+    "hybrid-search-add-bm25-beside-a-pgvector-search-merge-the",
+    "hybrid-search-make-every-answer-name-its-source-page-and-s"
+   ],
+   "days": [
+    35
+   ]
+  },
+  "rag-scores": {
+   "track": "ship",
+   "name": "Scoring a RAG app",
+   "label": [
+    "Scoring",
+    "RAG"
+   ],
+   "needs": [
+    "hybrid-search",
+    "evals"
+   ],
+   "pos": [
+    2,
+    0.2
+   ],
+   "what": "Two things can go wrong: the search found the wrong passages, or the model ignored the right ones. Score each part by itself, so you know which one to fix.",
+   "spot": "\"How do you know your RAG works?\"",
+   "code": "case = LLMTestCase(\n    input=question, actual_output=answer,\n    retrieval_context=passages)\nevaluate(test_cases=[case],\n         metrics=[FaithfulnessMetric(),\n                  AnswerRelevancyMetric()])",
+   "remember": [
+    "Context recall: did the search find everything the answer needs?",
+    "Context precision: are the useful passages near the top?",
+    "Faithfulness: is every claim backed by a passage?",
+    "Answer relevance: did it answer the question that was asked?",
+    "Include questions your documents can't answer. The right reply is \"I don't know\"."
+   ],
+   "watch": [
+    "A judge model makes mistakes too. Check 10 of its scores by hand before you trust the rest.",
+    "A faithful answer can still be wrong, if the passage is wrong."
+   ],
+   "say": "I'd score the search and the answer separately, so I know which one to fix.",
+   "fact": "DeepEval runs through pytest, so a drop in score can stop a bad change the way a failing test does.",
+   "items": [
+    "rag-scores-precision-recall-and-faithfulness",
+    "rag-scores-test-an-llm-app-in-python-with-deepeval",
+    "rag-scores-write-25-questions-your-documents-can-answer"
+   ],
+   "days": [
+    36
+   ]
+  },
+  "project-rag": {
+   "track": "ship",
+   "name": "Project 1: RAG with scores",
+   "label": [
+    "Project 1:",
+    "RAG"
+   ],
+   "needs": [
+    "rag-scores",
+    "docker-git"
+   ],
+   "pos": [
+    3,
+    0.9
+   ],
+   "what": "A question-answering app over real documents that shows its sources and its scores. The scores are what set it apart from another \"chat with a PDF\".",
+   "spot": "\"Walk me through a RAG system you built.\"",
+   "code": "| Setup        | Recall@5 | Faithful |\n|--------------|----------|----------|\n| Vector only  |          |          |\n| + keyword    |          |          |\n| + reranker   |          |          |",
+   "remember": [
+    "Change one thing at a time, and run the same questions after each change.",
+    "Show the scores before and after. The improvement is the story.",
+    "Say what still fails. It shows you looked."
+   ],
+   "watch": [
+    "If you keep tuning on the same questions, the score stops meaning much. Keep 5 that you only run at the end."
+   ],
+   "say": "Adding keyword search raised recall, and here's a question it still gets wrong.",
+   "fact": "",
+   "items": [
+    "project-rag-projects-that-get-interviews",
+    "project-rag-pick-real-documents-you-care-about-such-as-n",
+    "project-rag-run-your-30-questions-three-ways-vector-only",
+    "project-rag-put-it-behind-monday-s-api-so-ask-returns-th",
+    "project-rag-write-the-readme-what-it-does-a-screenshot-t"
+   ],
+   "days": [
+    36
+   ]
+  },
+  "langgraph": {
+   "track": "ship",
+   "name": "LangGraph",
+   "label": [
+    "LangGraph"
+   ],
+   "needs": [
+    "agents"
+   ],
+   "pos": [
+    2,
+    4.1
+   ],
+   "what": "LangGraph lets you write an agent as steps joined by lines. It saves its place after every step, so it can remember, try again, and wait for a person.",
+   "spot": "\"How would you stop an agent from sending the wrong email?\"",
+   "code": "g = StateGraph(MessagesState)\ng.add_node(\"model\", call_model)\ng.add_node(\"tools\", run_tools)\ng.add_edge(START, \"model\")\ng.add_conditional_edges(\"model\", next_step)\ng.add_edge(\"tools\", \"model\")\napp = g.compile(checkpointer=InMemorySaver())",
+   "remember": [
+    "State is the data every step shares. A step returns only what it changed.",
+    "A checkpointer saves the state after each step. The thread_id says which conversation it belongs to.",
+    "A store keeps facts across conversations, such as what a user prefers.",
+    "interrupt() pauses the graph. Command(resume=...) carries on with the person's answer."
+   ],
+   "watch": [
+    "When you resume, the step starts again from its first line. Send emails and take payments after the interrupt, not before.",
+    "Set a step limit, or a confused agent keeps going and keeps spending."
+   ],
+   "say": "Reading can be automatic. Sending, paying and deleting wait for a person.",
+   "fact": "LangGraph 1.0 came out in October 2025. Older tutorials may use code that has moved since.",
+   "items": [
+    "langgraph-build-an-agent-as-a-graph",
+    "langgraph-the-kinds-of-memory-an-agent-needs",
+    "langgraph-pausing-for-a-person",
+    "langgraph-rebuild-your-january-agent-as-a-graph-a-mode",
+    "langgraph-add-memory-a-retry-for-a-tool-that-fails-and"
+   ],
+   "days": [
+    37
+   ]
+  },
+  "pydantic-ai": {
+   "track": "ship",
+   "name": "PydanticAI & agent SDKs",
+   "label": [
+    "PydanticAI",
+    "& SDKs"
+   ],
+   "needs": [
+    "async-python",
+    "agents"
+   ],
+   "pos": [
+    1,
+    3.3
+   ],
+   "what": "PydanticAI is a small library for agents whose answers must fit a type you define. An agent SDK goes further: it brings the loop, the tools and the permissions.",
+   "spot": "\"Why did you pick that framework?\"",
+   "code": "class Ticket(BaseModel):\n    urgent: bool\n    summary: str\n\nagent = Agent(MODEL, output_type=Ticket)\nresult = await agent.run(email)\nresult.output.urgent    # always a bool",
+   "remember": [
+    "Fixed steps: plain code. One agent with typed answers: PydanticAI. Long jobs that branch, pause and resume: LangGraph.",
+    "If an answer doesn't fit the type, the library sends the error back and asks the model to fix it.",
+    "Write the loop by hand once. After that, a framework isn't magic."
+   ],
+   "watch": [
+    "These libraries change quickly. Check which version a tutorial uses before you copy it."
+   ],
+   "say": "I'd start in plain Python, and add a framework when I need its memory or its pauses.",
+   "fact": "",
+   "items": [
+    "pydantic-ai-agents-with-typed-answers",
+    "pydantic-ai-what-an-agent-sdk-gives-you",
+    "pydantic-ai-build-a-small-pydanticai-agent-with-one-tool"
+   ],
+   "days": [
+    37
+   ]
+  },
+  "mcp-server": {
+   "track": "ship",
+   "name": "Your own MCP server",
+   "label": [
+    "Your MCP",
+    "server"
+   ],
+   "needs": [
+    "async-python",
+    "agents"
+   ],
+   "pos": [
+    2,
+    2.9
+   ],
+   "what": "A small program that offers your tools to any AI app that speaks MCP. Write it once, and Claude, an editor or your own agent can all use it.",
+   "spot": "\"How would you let an assistant use our internal system?\"",
+   "code": "from mcp.server import MCPServer\nmcp = MCPServer(\"notes\")\n\n@mcp.tool()\ndef search_notes(query: str) -> list[str]:\n    \"\"\"Find notes that mention the query.\"\"\"\n    return db.search(query)\n\nmcp.run(transport=\"stdio\")",
+   "remember": [
+    "The model picks a tool from its name, its types and its description. Write them for a reader who knows nothing else.",
+    "Use stdio for a server on your own computer, and HTTP for one that others connect to.",
+    "A few clear tools beat twenty small ones.",
+    "Give it the least access that works. Start with read-only."
+   ],
+   "watch": [
+    "The video uses fastmcp, a separate package. The official one is mcp. Its FastMCP class became MCPServer in version 2, so older code fails on import.",
+    "With stdio, a print() breaks the server. Log to stderr."
+   ],
+   "say": "Who's the user behind this call, and are they allowed to see this record?",
+   "fact": "",
+   "items": [
+    "mcp-server-what-a-server-does-then-build-one",
+    "mcp-server-keeping-it-safe",
+    "mcp-server-build-a-server-with-three-tools-over-your-ow"
+   ],
+   "days": [
+    38
+   ]
+  },
+  "project-agent": {
+   "track": "ship",
+   "name": "Project 2: an agent that uses it",
+   "label": [
+    "Project 2:",
+    "agent"
+   ],
+   "needs": [
+    "mcp-server",
+    "langgraph"
+   ],
+   "pos": [
+    3,
+    3.5
+   ],
+   "what": "An agent that does one useful job through your own MCP server, asks before it changes anything, and has scores to show for it.",
+   "spot": "\"Tell me about an agent you built. How did you test it?\"",
+   "code": "",
+   "remember": [
+    "Pick one narrow job. An agent that does everything is hard to test.",
+    "Test which tool it picked as well as the final answer.",
+    "Have it say what it's about to do, in one line, before it does it.",
+    "Keep a log of every run. The failures become your next tests."
+   ],
+   "watch": [
+    "The agent acts with your keys. Start it on test data.",
+    "The video uses an older add-on, langchain-mcp-adapters. The docs link has the current way."
+   ],
+   "say": "I scored the tool choice and the result separately, and here's where it still fails.",
+   "fact": "",
+   "items": [
+    "project-agent-connect-an-agent-to-an-mcp-server",
+    "project-agent-give-your-agent-one-real-job-such-as-plannin",
+    "project-agent-make-it-ask-before-it-writes-or-sends-anythi",
+    "project-agent-write-10-tasks-for-it-score-two-things-did-i",
+    "project-agent-write-the-readme-with-a-diagram-and-those-sc"
+   ],
+   "days": [
+    38
+   ]
+  },
+  "tracing": {
+   "track": "ship",
+   "name": "Tracing, cost & caching",
+   "label": [
+    "Tracing",
+    "& cost"
+   ],
+   "needs": [
+    "project-agent"
+   ],
+   "pos": [
+    4,
+    2.9
+   ],
+   "what": "A trace shows every step of one request: what went in, what came out, how long it took and what it cost. Once you can see that, you know what to cut.",
+   "spot": "\"It's slow and the bill doubled. Where do you look?\"",
+   "code": "# never changes: first, so it gets cached\ntools, system rules, long document\n# changes every time: last\nchat so far, this question",
+   "remember": [
+    "Prompt caching: the model skips rereading a start it has already seen. You still get a new answer.",
+    "Semantic caching: return a saved answer to a question that means the same. The model isn't called at all.",
+    "One changed word near the top breaks the prompt cache. Dates and names go at the end.",
+    "Output tokens usually cost more than input tokens, so ask for short answers.",
+    "Look at the slowest 5% of requests. An average hides them."
+   ],
+   "watch": [
+    "A semantic cache can mix up \"within 30 days\" and \"after 30 days\". Keep the match strict.",
+    "Traces store what people typed. Leave personal data out."
+   ],
+   "say": "I'd open one slow trace before I changed anything.",
+   "fact": "With most Claude models, reading cached input costs a tenth of the normal price or less.",
+   "items": [
+    "tracing-see-every-step-with-langsmith",
+    "tracing-prompt-caching",
+    "tracing-semantic-caching",
+    "tracing-turn-on-tracing-for-project-2-then-find-its",
+    "tracing-write-down-the-cost-and-time-per-question-lo"
+   ],
+   "days": [
+    39
+   ]
+  },
+  "local-models": {
+   "track": "ship",
+   "name": "Choosing & running models",
+   "label": [
+    "Choosing",
+    "a model"
+   ],
+   "needs": [
+    "rag-scores",
+    "serving"
+   ],
+   "pos": [
+    4,
+    0.0
+   ],
+   "what": "Pick a model by testing it on your own questions. Compare quality, speed and price, and check where the data is allowed to go.",
+   "spot": "\"Why that model?\", or \"Our data can't leave our servers.\"",
+   "code": "client = OpenAI(\n    base_url=\"http://localhost:11434/v1/\",\n    api_key=\"ollama\")  # any text works",
+   "remember": [
+    "Public leaderboards are a starting point. Your own questions decide.",
+    "Run an open model yourself when data must stay private, or when you use it heavily all day. The price is looking after it.",
+    "Send easy, frequent work to a small model and hard work to a big one.",
+    "Yes-or-no and pick-one jobs, such as routing, don't need a big model."
+   ],
+   "watch": [
+    "Check the license before you ship an open model. Some limit commercial use."
+   ],
+   "say": "I'd run our own questions through two or three models before I picked one.",
+   "fact": "In November 2026 Google released the Gemini Decisions API, a model just for yes-or-no, pick-one and scoring questions.",
+   "items": [
+    "local-models-run-open-models-on-your-laptop-with-ollama",
+    "local-models-sending-each-question-to-the-right-model",
+    "local-models-run-a-small-open-model-on-your-project-1-que",
+    "local-models-write-three-rules-when-to-use-the-small-mode"
+   ],
+   "days": [
+    39
+   ]
+  },
+  "guardrails": {
+   "track": "ship",
+   "name": "Guardrails & a backup model",
+   "label": [
+    "Guardrails",
+    "& backup"
+   ],
+   "needs": [
+    "project-agent"
+   ],
+   "pos": [
+    4,
+    4.2
+   ],
+   "what": "Checks around the model: what goes in, what comes out, and what it's allowed to do. And a second model, for when the first one is down.",
+   "spot": "\"What happens when the API is down?\", or \"How do you stop it leaking personal data?\"",
+   "code": "for model in (MAIN, BACKUP):\n    try:\n        return await ask(model, prompt)\n    except (Timeout, RateLimit, ServerError):\n        continue\nreturn \"Sorry, I can't answer right now.\"",
+   "remember": [
+    "Check three places: the question, the answer, and every tool call.",
+    "Use plain code where you can. A pattern finds an email address or a card number for free.",
+    "Try again once after a short wait, then switch to the backup.",
+    "Limiting what the tools can do protects you more than a clever prompt."
+   ],
+   "watch": [
+    "Run your tests on the backup model too. The same prompt can behave differently.",
+    "Guardrails also block real people. Count how often, and read some examples."
+   ],
+   "say": "If someone does fool the model, what's the worst it can do? I'd limit that first.",
+   "fact": "",
+   "items": [
+    "guardrails-checks-before-the-model-attacks-personal-dat",
+    "guardrails-what-an-ai-gateway-does",
+    "guardrails-block-personal-data-and-off-topic-questions",
+    "guardrails-add-a-backup-model-break-the-first-one-s-key"
+   ],
+   "days": [
+    39
+   ]
+  },
+  "project-live": {
+   "track": "ship",
+   "name": "Project 3: scores for Weatherproof",
+   "label": [
+    "Project 3:",
+    "Weatherproof"
+   ],
+   "needs": [
+    "project-rag",
+    "tracing",
+    "guardrails"
+   ],
+   "pos": [
+    5,
+    2.6
+   ],
+   "what": "Weatherproof already has a live link, a demo video, guardrails and a backup. Today you add the last piece: scores that show how often it's right.",
+   "spot": "\"How do you know it gives the right advice?\"",
+   "code": "",
+   "remember": [
+    "Live data changes every hour, so save the inputs once and reuse them. Otherwise yesterday's right answer is wrong today.",
+    "For safety advice, a wrong answer is worse than \"I don't know\". Count the two separately.",
+    "\"18 of 20\" is more honest than \"90%\". Always say how many you tested."
+   ],
+   "watch": [
+    "Don't only ask easy questions. Try another language, a wrong address and a quiet day with no alerts."
+   ],
+   "say": "It's live, you can try it now, and here's how often it's right.",
+   "fact": "",
+   "items": [
+    "project-live-how-to-test-an-agent",
+    "project-live-write-20-questions-for-weatherproof-with-the",
+    "project-live-save-one-day-s-alerts-and-search-results-and",
+    "project-live-score-each-answer-is-it-right-is-the-source",
+    "project-live-put-the-scores-table-in-its-readme-just-unde"
+   ],
+   "days": [
+    40
+   ]
+  },
+  "launch": {
+   "track": "ship",
+   "name": "Launch & résumé",
+   "label": [
+    "Launch",
+    "& résumé"
+   ],
+   "needs": [
+    "project-rag",
+    "project-live"
+   ],
+   "pos": [
+    6,
+    1.8
+   ],
+   "what": "Making your work easy to find and quick to judge. Lead with the link, the demo and the numbers.",
+   "spot": "Every application, and \"Tell me about something you've built.\"",
+   "code": "Weatherproof | FastAPI, Claude, Tavily | live\n- Emergency help for Seattle, in 6 languages\n- Right on __ of 20 tests, with sources",
+   "remember": [
+    "One project, two lines: what it does and for whom, then one number.",
+    "A live link that opens without a login beats a long description.",
+    "Leave out chat with a PDF, ChatGPT copies and to-do apps. Many people have those.",
+    "Pin your three projects at the top of your GitHub profile."
+   ],
+   "watch": [
+    "Call Weatherproof live emergency help for Seattle. \"Weather app\" sounds like a tutorial project.",
+    "Open every link in a private window before you post it."
+   ],
+   "say": "It's live at this link. Try it while we talk.",
+   "fact": "",
+   "items": [
+    "launch-a-readme-people-will-read",
+    "launch-a-r-sum-that-gets-interviews",
+    "launch-record-a-60-second-demo-of-project-2-that-sh",
+    "launch-post-weatherproof-on-linkedin-with-the-live",
+    "launch-put-your-three-projects-on-your-r-sum-each-w"
+   ],
+   "days": [
+    40
    ]
   }
  },
@@ -9294,6 +9961,804 @@
    "k": "mock",
    "tr": "mock",
    "links": []
+  },
+  "async-python-async-and-await": {
+   "t": "Async and await",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=Qb9s3UiMSTA",
+     "n": "Asyncio in Python: Full Tutorial",
+     "c": "Tech With Tim",
+     "d": "25 min",
+     "v": 419316
+    }
+   ]
+  },
+  "async-python-types-that-get-checked-with-pydantic": {
+   "t": "Types that get checked, with Pydantic",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=XIdQ6gO3Anc",
+     "n": "Pydantic Tutorial: Solving Python's Biggest Problem",
+     "c": "pixegami",
+     "d": "11 min",
+     "v": 538097
+    }
+   ]
+  },
+  "async-python-uv-the-faster-pip": {
+   "t": "uv, the faster pip",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=6pttmsBSi8M",
+     "n": "Stop Using Pip: UV Tutorial",
+     "c": "Tech With Tim",
+     "d": "18 min",
+     "v": 201029
+    }
+   ]
+  },
+  "async-python-ask-an-llm-10-questions-one-by-one-then-all": {
+   "t": "Ask an LLM 10 questions one by one, then all at once with asyncio.gather. Compare the times.",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://docs.python.org/3/library/asyncio-task.html#running-tasks-concurrently",
+     "n": "Python docs: running tasks concurrently"
+    }
+   ]
+  },
+  "fastapi-a-rest-api-in-15-minutes": {
+   "t": "A REST API in 15 minutes",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=iWS9ogMPOI0",
+     "n": "Python FastAPI Tutorial: Build a REST API in 15 Minutes",
+     "c": "pixegami",
+     "d": "15 min",
+     "v": 674993
+    }
+   ]
+  },
+  "fastapi-build-an-api-with-two-routes-post-ask-which": {
+   "t": "Build an API with two routes: POST /ask, which checks its input with Pydantic, and GET /health",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://fastapi.tiangolo.com/tutorial/body/",
+     "n": "FastAPI docs: request body"
+    }
+   ]
+  },
+  "docker-git-what-git-is-really-doing": {
+   "t": "What Git is really doing",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=Ala6PHlYjmw",
+     "n": "Git Will Finally Make Sense After This",
+     "c": "LearnThatStack",
+     "d": "13 min",
+     "v": 1367993
+    }
+   ]
+  },
+  "docker-git-the-linux-commands-you-ll-use": {
+   "t": "The Linux commands you'll use",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=gd7BXuUQ91w",
+     "n": "60 Linux Commands you NEED to know (in 10 minutes)",
+     "c": "NetworkChuck",
+     "d": "11 min",
+     "v": 2720663
+    }
+   ]
+  },
+  "docker-git-docker-in-12-minutes": {
+   "t": "Docker in 12 minutes",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=DQdB7wFEygo",
+     "n": "The Only Docker Tutorial You Need To Get Started",
+     "c": "The Coding Sloth",
+     "d": "12 min",
+     "v": 1653274
+    }
+   ]
+  },
+  "docker-git-write-a-dockerfile-for-your-api-and-run-it-t": {
+   "t": "Write a Dockerfile for your API and run it. Then read its logs and stop it from the terminal.",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://docs.astral.sh/uv/guides/integration/fastapi/",
+     "n": "uv docs: FastAPI in Docker"
+    }
+   ]
+  },
+  "docker-git-make-a-branch-change-one-thing-open-a-pull-r": {
+   "t": "Make a branch, change one thing, open a pull request on GitHub and merge it",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "chunking-ways-to-split-a-document": {
+   "t": "Ways to split a document",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=pIGRwMjhMaQ",
+     "n": "Chunking Strategies in RAG",
+     "c": "Mervin Praison",
+     "d": "14 min",
+     "v": 162372
+    }
+   ]
+  },
+  "chunking-getting-tables-and-layout-out-of-a-pdf": {
+   "t": "Getting tables and layout out of a PDF",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=zSA7ylHP6AY",
+     "n": "What Is Docling? Transforming Unstructured Data for RAG and AI",
+     "c": "IBM Technology",
+     "d": "8 min",
+     "v": 184396
+    }
+   ]
+  },
+  "chunking-turn-a-pdf-that-has-a-table-into-markdown-wi": {
+   "t": "Turn a PDF that has a table into Markdown with Docling, and check the table survived",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://docling-project.github.io/docling/getting_started/quickstart/",
+     "n": "Docling: quickstart"
+    }
+   ]
+  },
+  "chunking-split-one-long-pdf-two-ways-every-500-tokens": {
+   "t": "Split one long PDF two ways, every 500 tokens and by heading. Ask both the same 5 questions.",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "hybrid-search-keyword-vector-and-hybrid-search": {
+   "t": "Keyword, vector and hybrid search",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=r0Dciuq0knU",
+     "n": "Top 3 RAG Retrieval Strategies: Sparse, Dense, & Hybrid Explained",
+     "c": "IBM Technology",
+     "d": "8 min",
+     "v": 58616
+    }
+   ]
+  },
+  "hybrid-search-build-it-bm25-vectors-merging-and-a-reranker": {
+   "t": "Build it: BM25, vectors, merging and a reranker",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=XvKiTfd6Xvo",
+     "n": "The Complete Guide to Hybrid Search in RAG",
+     "c": "Dave Ebbelaar",
+     "d": "59 min",
+     "v": 56085
+    }
+   ]
+  },
+  "hybrid-search-add-bm25-beside-a-pgvector-search-merge-the": {
+   "t": "Add BM25 beside a pgvector search, merge the two lists, then rerank the top 20 down to 5",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://github.com/pgvector/pgvector#hybrid-search",
+     "n": "pgvector: hybrid search"
+    }
+   ]
+  },
+  "hybrid-search-make-every-answer-name-its-source-page-and-s": {
+   "t": "Make every answer name its source page, and say \"I don't know\" when nothing fits",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "rag-scores-precision-recall-and-faithfulness": {
+   "t": "Precision, recall and faithfulness",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=7_LTU0LA374",
+     "n": "RAG Evaluation: Precision, Recall, Faithfulness, RAGAS Explained Clearly",
+     "c": "Logical Lenses",
+     "d": "12 min",
+     "v": 57244
+    }
+   ]
+  },
+  "rag-scores-test-an-llm-app-in-python-with-deepeval": {
+   "t": "Test an LLM app in Python with DeepEval",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=HAoKJT3af7Y",
+     "n": "Evaluate LLMs in Python with DeepEval",
+     "c": "NeuralNine",
+     "d": "34 min",
+     "v": 27936
+    }
+   ]
+  },
+  "rag-scores-write-25-questions-your-documents-can-answer": {
+   "t": "Write 25 questions your documents can answer, with the right page for each, and 5 they can't",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://deepeval.com/guides/guides-rag-evaluation",
+     "n": "DeepEval: testing a RAG app"
+    }
+   ]
+  },
+  "project-rag-projects-that-get-interviews": {
+   "t": "Projects that get interviews",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=IGEGgAKtA-4",
+     "n": "Stop Watching Tutorials: Build These 3 AI Projects to Get Hired in 2026",
+     "c": "Sundas Khalid",
+     "d": "13 min",
+     "v": 190257
+    }
+   ]
+  },
+  "project-rag-pick-real-documents-you-care-about-such-as-n": {
+   "t": "Pick real documents you care about, such as NASA reports or a product manual, and load them with yesterday's code",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://ntrs.nasa.gov/",
+     "n": "NASA: free technical reports"
+    }
+   ]
+  },
+  "project-rag-run-your-30-questions-three-ways-vector-only": {
+   "t": "Run your 30 questions three ways: vector only, hybrid, then hybrid with a reranker. Save the scores.",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "project-rag-put-it-behind-monday-s-api-so-ask-returns-th": {
+   "t": "Put it behind Monday's API, so /ask returns the answer and its sources",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "project-rag-write-the-readme-what-it-does-a-screenshot-t": {
+   "t": "Write the README: what it does, a screenshot, the scores table, and what still fails",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "langgraph-build-an-agent-as-a-graph": {
+   "t": "Build an agent as a graph",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=1w5cCXlh7JQ",
+     "n": "LangGraph Tutorial: How to Build Advanced AI Agent Systems",
+     "c": "Tech With Tim",
+     "d": "47 min",
+     "v": 247677
+    }
+   ]
+  },
+  "langgraph-the-kinds-of-memory-an-agent-needs": {
+   "t": "The kinds of memory an agent needs",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=BacJ6sEhqMo",
+     "n": "The Four Types of Memory Every AI Agent Needs",
+     "c": "IBM Technology",
+     "d": "11 min",
+     "v": 183334
+    }
+   ]
+  },
+  "langgraph-pausing-for-a-person": {
+   "t": "Pausing for a person",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=6t7YJcEFUIY",
+     "n": "LangGraph interrupt: Making it easier to build human-in-the-loop agents",
+     "c": "LangChain",
+     "d": "8 min",
+     "v": 26079
+    }
+   ]
+  },
+  "langgraph-rebuild-your-january-agent-as-a-graph-a-mode": {
+   "t": "Rebuild your January agent as a graph: a model step, a tool step, and a line back",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://docs.langchain.com/oss/python/langgraph/quickstart",
+     "n": "LangGraph: quickstart"
+    }
+   ]
+  },
+  "langgraph-add-memory-a-retry-for-a-tool-that-fails-and": {
+   "t": "Add memory, a retry for a tool that fails, and a pause that asks you before it sends anything",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+     "n": "LangGraph: interrupts"
+    }
+   ]
+  },
+  "pydantic-ai-agents-with-typed-answers": {
+   "t": "Agents with typed answers",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=-WB0T0XmDrY",
+     "n": "Build Production-Ready AI Agents in Python with Pydantic AI",
+     "c": "ArjanCodes",
+     "d": "16 min",
+     "v": 132404
+    }
+   ]
+  },
+  "pydantic-ai-what-an-agent-sdk-gives-you": {
+   "t": "What an agent SDK gives you",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=ChaQ_tZDBFg",
+     "n": "You Can Build The Craziest Things with Claude's Agent SDK",
+     "c": "Traversy Media",
+     "d": "14 min",
+     "v": 82080
+    }
+   ]
+  },
+  "pydantic-ai-build-a-small-pydanticai-agent-with-one-tool": {
+   "t": "Build a small PydanticAI agent with one tool, whose answer is always a checked object",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://pydantic.dev/docs/ai/overview/",
+     "n": "Pydantic AI docs"
+    }
+   ]
+  },
+  "mcp-server-what-a-server-does-then-build-one": {
+   "t": "What a server does, then build one",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=He8tUwLzLnU",
+     "n": "MCP Servers Explained & Built",
+     "c": "Tech With Tim",
+     "d": "30 min",
+     "v": 176017
+    }
+   ]
+  },
+  "mcp-server-keeping-it-safe": {
+   "t": "Keeping it safe",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=88No8pw706o",
+     "n": "MCP security best practices",
+     "c": "Microsoft Developer",
+     "d": "6 min",
+     "v": 15711
+    }
+   ]
+  },
+  "mcp-server-build-a-server-with-three-tools-over-your-ow": {
+   "t": "Build a server with three tools over your own data: search, read one item, add a note",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://modelcontextprotocol.io/docs/develop/build-server",
+     "n": "MCP docs: build a server"
+    }
+   ]
+  },
+  "project-agent-connect-an-agent-to-an-mcp-server": {
+   "t": "Connect an agent to an MCP server",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=OX89LkTvNKQ",
+     "n": "Using MCP with LangGraph agents",
+     "c": "LangChain",
+     "d": "6 min",
+     "v": 60431
+    }
+   ]
+  },
+  "project-agent-give-your-agent-one-real-job-such-as-plannin": {
+   "t": "Give your agent one real job, such as planning your week from your notes, and connect it to your server",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://docs.langchain.com/oss/python/langchain/mcp",
+     "n": "LangChain: use an MCP server"
+    }
+   ]
+  },
+  "project-agent-make-it-ask-before-it-writes-or-sends-anythi": {
+   "t": "Make it ask before it writes or sends anything, and stop after 10 steps",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "project-agent-write-10-tasks-for-it-score-two-things-did-i": {
+   "t": "Write 10 tasks for it. Score two things: did it pick the right tool, and did it finish?",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "project-agent-write-the-readme-with-a-diagram-and-those-sc": {
+   "t": "Write the README, with a diagram and those scores",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "tracing-see-every-step-with-langsmith": {
+   "t": "See every step with LangSmith",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=fA9b4D8IsPQ",
+     "n": "Getting Started with LangSmith (1/8): Tracing",
+     "c": "LangChain",
+     "d": "8 min",
+     "v": 54184
+    }
+   ]
+  },
+  "tracing-prompt-caching": {
+   "t": "Prompt caching",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=u57EnkQaUTY",
+     "n": "What is Prompt Caching? Optimize LLM Latency with AI Transformers",
+     "c": "IBM Technology",
+     "d": "9 min",
+     "v": 140148
+    }
+   ]
+  },
+  "tracing-semantic-caching": {
+   "t": "Semantic caching",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=AtVTT_s8AGc",
+     "n": "What is a semantic cache?",
+     "c": "Redis",
+     "d": "3 min",
+     "v": 7724
+    }
+   ]
+  },
+  "tracing-turn-on-tracing-for-project-2-then-find-its": {
+   "t": "Turn on tracing for Project 2, then find its slowest step and its most expensive one",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://docs.langchain.com/langsmith/observability-quickstart",
+     "n": "LangSmith: quickstart"
+    }
+   ]
+  },
+  "tracing-write-down-the-cost-and-time-per-question-lo": {
+   "t": "Write down the cost and time per question. Lower both, run your tests again, and put before and after in the README.",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://redis.io/blog/prompt-caching-vs-semantic-caching/",
+     "n": "Redis: prompt caching vs semantic caching"
+    }
+   ]
+  },
+  "local-models-run-open-models-on-your-laptop-with-ollama": {
+   "t": "Run open models on your laptop with Ollama",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=UtSSMs6ObqY",
+     "n": "Learn Ollama in 15 Minutes: Run LLM Models Locally for FREE",
+     "c": "Tech With Tim",
+     "d": "14 min",
+     "v": 1437102
+    }
+   ]
+  },
+  "local-models-sending-each-question-to-the-right-model": {
+   "t": "Sending each question to the right model",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=TmtNq5pELvk",
+     "n": "What Is Semantic Routing? Smarter Model Selection for AI Agents",
+     "c": "IBM Technology",
+     "d": "7 min",
+     "v": 126727
+    }
+   ]
+  },
+  "local-models-run-a-small-open-model-on-your-project-1-que": {
+   "t": "Run a small open model on your Project 1 questions. Compare its scores, speed and cost with your main model's.",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://docs.ollama.com/api/openai-compatibility",
+     "n": "Ollama: use it with the OpenAI library"
+    }
+   ]
+  },
+  "local-models-write-three-rules-when-to-use-the-small-mode": {
+   "t": "Write three rules: when to use the small model, the big one, or an open one you run yourself",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/",
+     "n": "Google: a model just for quick decisions"
+    }
+   ]
+  },
+  "guardrails-checks-before-the-model-attacks-personal-dat": {
+   "t": "Checks before the model: attacks, personal data, off-topic",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=9Ek2cvIHq1c",
+     "n": "AI Agent Guardrails Simplified: Prompt Injection, PII & More",
+     "c": "Applied with AI - Sanjay Kumar",
+     "d": "11 min",
+     "v": 29788
+    }
+   ]
+  },
+  "guardrails-what-an-ai-gateway-does": {
+   "t": "What an AI gateway does",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=pjRI2w5jifU",
+     "n": "What is an AI Gateway? (in 100 seconds)",
+     "c": "Matt Tanner Tech",
+     "d": "2 min",
+     "v": 23865
+    }
+   ]
+  },
+  "guardrails-block-personal-data-and-off-topic-questions": {
+   "t": "Block personal data and off-topic questions before they reach the model, then try 10 attacks on it",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://microsoft.github.io/presidio/",
+     "n": "Presidio: find and hide personal data"
+    }
+   ]
+  },
+  "guardrails-add-a-backup-model-break-the-first-one-s-key": {
+   "t": "Add a backup model. Break the first one's key on purpose and check you still get an answer.",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://docs.litellm.ai/docs/proxy/reliability",
+     "n": "LiteLLM: fallbacks"
+    }
+   ]
+  },
+  "project-live-how-to-test-an-agent": {
+   "t": "How to test an agent",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=vuBvf7ZRKTA",
+     "n": "How to evaluate agents in practice",
+     "c": "Google Cloud Tech",
+     "d": "11 min",
+     "v": 67175
+    }
+   ]
+  },
+  "project-live-write-20-questions-for-weatherproof-with-the": {
+   "t": "Write 20 questions for Weatherproof with the right answers. Make 5 of them ones it should turn down.",
+   "k": "do",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "read",
+     "u": "https://github.com/rajryadav4/weatherproof",
+     "n": "Your Weatherproof code"
+    }
+   ]
+  },
+  "project-live-save-one-day-s-alerts-and-search-results-and": {
+   "t": "Save one day's alerts and search results, and test against those",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "project-live-score-each-answer-is-it-right-is-the-source": {
+   "t": "Score each answer: is it right, is the source right, how long did it take, and what did it cost?",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "project-live-put-the-scores-table-in-its-readme-just-unde": {
+   "t": "Put the scores table in its README, just under the links at the top",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "launch-a-readme-people-will-read": {
+   "t": "A README people will read",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=E6NO0rgFub4",
+     "n": "How To Write a USEFUL README On Github",
+     "c": "Learn Fast Make Things",
+     "d": "8 min",
+     "v": 146086
+    }
+   ]
+  },
+  "launch-a-r-sum-that-gets-interviews": {
+   "t": "A résumé that gets interviews",
+   "k": "learn",
+   "tr": "ship",
+   "links": [
+    {
+     "k": "watch",
+     "u": "https://www.youtube.com/watch?v=fD0E57QYSPk",
+     "n": "How to make a Dev resume that actually gets you hired",
+     "c": "Anthony Sistilli",
+     "d": "19 min",
+     "v": 157448
+    }
+   ]
+  },
+  "launch-record-a-60-second-demo-of-project-2-that-sh": {
+   "t": "Record a 60-second demo of Project 2 that shows it working in the first 5 seconds",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "launch-post-weatherproof-on-linkedin-with-the-live": {
+   "t": "Post Weatherproof on LinkedIn, with the live link, the demo and your scores",
+   "k": "do",
+   "tr": "ship",
+   "links": []
+  },
+  "launch-put-your-three-projects-on-your-r-sum-each-w": {
+   "t": "Put your three projects on your résumé, each with a number, and take out tutorial projects",
+   "k": "do",
+   "tr": "ship",
+   "links": []
   }
  },
  "days": [
@@ -11571,6 +13036,360 @@
      ]
     }
    ]
+  },
+  {
+   "date": "2027-02-01",
+   "label": "Mon 1 Feb",
+   "long": "Monday 1 February",
+   "focus": "ship",
+   "dots": [
+    "ship"
+   ],
+   "theme": "Python, APIs & Docker",
+   "phase": 3,
+   "minutes": 180,
+   "topics": [
+    "async-python",
+    "fastapi",
+    "docker-git"
+   ],
+   "blocks": [
+    {
+     "title": "Async Python, types & uv",
+     "sub": "",
+     "minutes": 75,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "async-python-async-and-await",
+      "async-python-types-that-get-checked-with-pydantic",
+      "async-python-uv-the-faster-pip",
+      "async-python-ask-an-llm-10-questions-one-by-one-then-all"
+     ],
+     "topic": "async-python"
+    },
+    {
+     "title": "FastAPI",
+     "sub": "",
+     "minutes": 45,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "fastapi-a-rest-api-in-15-minutes",
+      "fastapi-build-an-api-with-two-routes-post-ask-which"
+     ],
+     "topic": "fastapi"
+    },
+    {
+     "title": "Git, Linux & Docker",
+     "sub": "",
+     "minutes": 60,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "docker-git-what-git-is-really-doing",
+      "docker-git-the-linux-commands-you-ll-use",
+      "docker-git-docker-in-12-minutes",
+      "docker-git-write-a-dockerfile-for-your-api-and-run-it-t",
+      "docker-git-make-a-branch-change-one-thing-open-a-pull-r"
+     ],
+     "topic": "docker-git"
+    }
+   ]
+  },
+  {
+   "date": "2027-02-02",
+   "label": "Tue 2 Feb",
+   "long": "Tuesday 2 February",
+   "focus": "ship",
+   "dots": [
+    "ship"
+   ],
+   "theme": "Better RAG",
+   "phase": 3,
+   "minutes": 180,
+   "topics": [
+    "chunking",
+    "hybrid-search"
+   ],
+   "blocks": [
+    {
+     "title": "Reading & splitting documents",
+     "sub": "",
+     "minutes": 60,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "chunking-ways-to-split-a-document",
+      "chunking-getting-tables-and-layout-out-of-a-pdf",
+      "chunking-turn-a-pdf-that-has-a-table-into-markdown-wi",
+      "chunking-split-one-long-pdf-two-ways-every-500-tokens"
+     ],
+     "topic": "chunking"
+    },
+    {
+     "title": "Hybrid search & reranking",
+     "sub": "",
+     "minutes": 120,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "hybrid-search-keyword-vector-and-hybrid-search",
+      "hybrid-search-build-it-bm25-vectors-merging-and-a-reranker",
+      "hybrid-search-add-bm25-beside-a-pgvector-search-merge-the",
+      "hybrid-search-make-every-answer-name-its-source-page-and-s"
+     ],
+     "topic": "hybrid-search"
+    }
+   ]
+  },
+  {
+   "date": "2027-02-03",
+   "label": "Wed 3 Feb",
+   "long": "Wednesday 3 February",
+   "focus": "ship",
+   "dots": [
+    "ship"
+   ],
+   "theme": "Project 1: RAG with scores",
+   "phase": 3,
+   "minutes": 180,
+   "topics": [
+    "rag-scores",
+    "project-rag"
+   ],
+   "blocks": [
+    {
+     "title": "Scoring a RAG app",
+     "sub": "",
+     "minutes": 75,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "rag-scores-precision-recall-and-faithfulness",
+      "rag-scores-test-an-llm-app-in-python-with-deepeval",
+      "rag-scores-write-25-questions-your-documents-can-answer"
+     ],
+     "topic": "rag-scores"
+    },
+    {
+     "title": "Project 1: RAG with scores",
+     "sub": "",
+     "minutes": 105,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "project-rag-projects-that-get-interviews",
+      "project-rag-pick-real-documents-you-care-about-such-as-n",
+      "project-rag-run-your-30-questions-three-ways-vector-only",
+      "project-rag-put-it-behind-monday-s-api-so-ask-returns-th",
+      "project-rag-write-the-readme-what-it-does-a-screenshot-t"
+     ],
+     "topic": "project-rag"
+    }
+   ]
+  },
+  {
+   "date": "2027-02-04",
+   "label": "Thu 4 Feb",
+   "long": "Thursday 4 February",
+   "focus": "ship",
+   "dots": [
+    "ship"
+   ],
+   "theme": "Agent frameworks",
+   "phase": 3,
+   "minutes": 180,
+   "topics": [
+    "langgraph",
+    "pydantic-ai"
+   ],
+   "blocks": [
+    {
+     "title": "LangGraph",
+     "sub": "",
+     "minutes": 120,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "langgraph-build-an-agent-as-a-graph",
+      "langgraph-the-kinds-of-memory-an-agent-needs",
+      "langgraph-pausing-for-a-person",
+      "langgraph-rebuild-your-january-agent-as-a-graph-a-mode",
+      "langgraph-add-memory-a-retry-for-a-tool-that-fails-and"
+     ],
+     "topic": "langgraph"
+    },
+    {
+     "title": "PydanticAI & agent SDKs",
+     "sub": "",
+     "minutes": 60,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "pydantic-ai-agents-with-typed-answers",
+      "pydantic-ai-what-an-agent-sdk-gives-you",
+      "pydantic-ai-build-a-small-pydanticai-agent-with-one-tool"
+     ],
+     "topic": "pydantic-ai"
+    }
+   ]
+  },
+  {
+   "date": "2027-02-05",
+   "label": "Fri 5 Feb",
+   "long": "Friday 5 February",
+   "focus": "ship",
+   "dots": [
+    "ship"
+   ],
+   "theme": "Project 2: your MCP agent",
+   "phase": 3,
+   "minutes": 180,
+   "topics": [
+    "mcp-server",
+    "project-agent"
+   ],
+   "blocks": [
+    {
+     "title": "Your own MCP server",
+     "sub": "",
+     "minutes": 75,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "mcp-server-what-a-server-does-then-build-one",
+      "mcp-server-keeping-it-safe",
+      "mcp-server-build-a-server-with-three-tools-over-your-ow"
+     ],
+     "topic": "mcp-server"
+    },
+    {
+     "title": "Project 2: an agent that uses it",
+     "sub": "",
+     "minutes": 105,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "project-agent-connect-an-agent-to-an-mcp-server",
+      "project-agent-give-your-agent-one-real-job-such-as-plannin",
+      "project-agent-make-it-ask-before-it-writes-or-sends-anythi",
+      "project-agent-write-10-tasks-for-it-score-two-things-did-i",
+      "project-agent-write-the-readme-with-a-diagram-and-those-sc"
+     ],
+     "topic": "project-agent"
+    }
+   ]
+  },
+  {
+   "date": "2027-02-06",
+   "label": "Sat 6 Feb",
+   "long": "Saturday 6 February",
+   "focus": "ship",
+   "dots": [
+    "ship"
+   ],
+   "theme": "Cost, speed & safety",
+   "phase": 3,
+   "minutes": 180,
+   "topics": [
+    "tracing",
+    "local-models",
+    "guardrails"
+   ],
+   "blocks": [
+    {
+     "title": "Tracing, cost & caching",
+     "sub": "",
+     "minutes": 75,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "tracing-see-every-step-with-langsmith",
+      "tracing-prompt-caching",
+      "tracing-semantic-caching",
+      "tracing-turn-on-tracing-for-project-2-then-find-its",
+      "tracing-write-down-the-cost-and-time-per-question-lo"
+     ],
+     "topic": "tracing"
+    },
+    {
+     "title": "Choosing & running models",
+     "sub": "",
+     "minutes": 60,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "local-models-run-open-models-on-your-laptop-with-ollama",
+      "local-models-sending-each-question-to-the-right-model",
+      "local-models-run-a-small-open-model-on-your-project-1-que",
+      "local-models-write-three-rules-when-to-use-the-small-mode"
+     ],
+     "topic": "local-models"
+    },
+    {
+     "title": "Guardrails & a backup model",
+     "sub": "",
+     "minutes": 45,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "guardrails-checks-before-the-model-attacks-personal-dat",
+      "guardrails-what-an-ai-gateway-does",
+      "guardrails-block-personal-data-and-off-topic-questions",
+      "guardrails-add-a-backup-model-break-the-first-one-s-key"
+     ],
+     "topic": "guardrails"
+    }
+   ]
+  },
+  {
+   "date": "2027-02-07",
+   "label": "Sun 7 Feb",
+   "long": "Sunday 7 February",
+   "focus": "ship",
+   "dots": [
+    "ship"
+   ],
+   "theme": "Project 3 & launch",
+   "phase": 3,
+   "minutes": 180,
+   "topics": [
+    "project-live",
+    "launch"
+   ],
+   "blocks": [
+    {
+     "title": "Project 3: scores for Weatherproof",
+     "sub": "",
+     "minutes": 90,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "project-live-how-to-test-an-agent",
+      "project-live-write-20-questions-for-weatherproof-with-the",
+      "project-live-save-one-day-s-alerts-and-search-results-and",
+      "project-live-score-each-answer-is-it-right-is-the-source",
+      "project-live-put-the-scores-table-in-its-readme-just-unde"
+     ],
+     "topic": "project-live"
+    },
+    {
+     "title": "Launch & résumé",
+     "sub": "",
+     "minutes": 90,
+     "kind": "do",
+     "track": "ship",
+     "items": [
+      "launch-a-readme-people-will-read",
+      "launch-a-r-sum-that-gets-interviews",
+      "launch-record-a-60-second-demo-of-project-2-that-sh",
+      "launch-post-weatherproof-on-linkedin-with-the-live",
+      "launch-put-your-three-projects-on-your-r-sum-each-w"
+     ],
+     "topic": "launch"
+    }
+   ]
   }
  ],
  "tips": [
@@ -11982,6 +13801,74 @@
    "deep-dive-walk-through-two-of-your-projects-five-minut",
    "deep-dive-practice-out-loud-why-fde-why-this-company-y",
    "deep-dive-write-five-questions-to-ask-your-interviewer"
+  ],
+  "ship": [
+   "async-python-async-and-await",
+   "async-python-types-that-get-checked-with-pydantic",
+   "async-python-uv-the-faster-pip",
+   "async-python-ask-an-llm-10-questions-one-by-one-then-all",
+   "fastapi-a-rest-api-in-15-minutes",
+   "fastapi-build-an-api-with-two-routes-post-ask-which",
+   "docker-git-what-git-is-really-doing",
+   "docker-git-the-linux-commands-you-ll-use",
+   "docker-git-docker-in-12-minutes",
+   "docker-git-write-a-dockerfile-for-your-api-and-run-it-t",
+   "docker-git-make-a-branch-change-one-thing-open-a-pull-r",
+   "chunking-ways-to-split-a-document",
+   "chunking-getting-tables-and-layout-out-of-a-pdf",
+   "chunking-turn-a-pdf-that-has-a-table-into-markdown-wi",
+   "chunking-split-one-long-pdf-two-ways-every-500-tokens",
+   "hybrid-search-keyword-vector-and-hybrid-search",
+   "hybrid-search-build-it-bm25-vectors-merging-and-a-reranker",
+   "hybrid-search-add-bm25-beside-a-pgvector-search-merge-the",
+   "hybrid-search-make-every-answer-name-its-source-page-and-s",
+   "rag-scores-precision-recall-and-faithfulness",
+   "rag-scores-test-an-llm-app-in-python-with-deepeval",
+   "rag-scores-write-25-questions-your-documents-can-answer",
+   "project-rag-projects-that-get-interviews",
+   "project-rag-pick-real-documents-you-care-about-such-as-n",
+   "project-rag-run-your-30-questions-three-ways-vector-only",
+   "project-rag-put-it-behind-monday-s-api-so-ask-returns-th",
+   "project-rag-write-the-readme-what-it-does-a-screenshot-t",
+   "langgraph-build-an-agent-as-a-graph",
+   "langgraph-the-kinds-of-memory-an-agent-needs",
+   "langgraph-pausing-for-a-person",
+   "langgraph-rebuild-your-january-agent-as-a-graph-a-mode",
+   "langgraph-add-memory-a-retry-for-a-tool-that-fails-and",
+   "pydantic-ai-agents-with-typed-answers",
+   "pydantic-ai-what-an-agent-sdk-gives-you",
+   "pydantic-ai-build-a-small-pydanticai-agent-with-one-tool",
+   "mcp-server-what-a-server-does-then-build-one",
+   "mcp-server-keeping-it-safe",
+   "mcp-server-build-a-server-with-three-tools-over-your-ow",
+   "project-agent-connect-an-agent-to-an-mcp-server",
+   "project-agent-give-your-agent-one-real-job-such-as-plannin",
+   "project-agent-make-it-ask-before-it-writes-or-sends-anythi",
+   "project-agent-write-10-tasks-for-it-score-two-things-did-i",
+   "project-agent-write-the-readme-with-a-diagram-and-those-sc",
+   "tracing-see-every-step-with-langsmith",
+   "tracing-prompt-caching",
+   "tracing-semantic-caching",
+   "tracing-turn-on-tracing-for-project-2-then-find-its",
+   "tracing-write-down-the-cost-and-time-per-question-lo",
+   "local-models-run-open-models-on-your-laptop-with-ollama",
+   "local-models-sending-each-question-to-the-right-model",
+   "local-models-run-a-small-open-model-on-your-project-1-que",
+   "local-models-write-three-rules-when-to-use-the-small-mode",
+   "guardrails-checks-before-the-model-attacks-personal-dat",
+   "guardrails-what-an-ai-gateway-does",
+   "guardrails-block-personal-data-and-off-topic-questions",
+   "guardrails-add-a-backup-model-break-the-first-one-s-key",
+   "project-live-how-to-test-an-agent",
+   "project-live-write-20-questions-for-weatherproof-with-the",
+   "project-live-save-one-day-s-alerts-and-search-results-and",
+   "project-live-score-each-answer-is-it-right-is-the-source",
+   "project-live-put-the-scores-table-in-its-readme-just-unde",
+   "launch-a-readme-people-will-read",
+   "launch-a-r-sum-that-gets-interviews",
+   "launch-record-a-60-second-demo-of-project-2-that-sh",
+   "launch-post-weatherproof-on-linkedin-with-the-live",
+   "launch-put-your-three-projects-on-your-r-sum-each-w"
   ]
  },
  "old": {

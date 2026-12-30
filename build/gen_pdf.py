@@ -13,7 +13,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import CondPageBreak, Flowable, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 INK, MUTED, RULE, LINK = (colors.HexColor(c) for c in ("#1a1a1a", "#666666", "#d9d9d9", "#1a55c4"))
-TRACK = {"dsa": "#0d7f83", "swe": "#a83549", "ai": "#3c5fa3", "fde": "#8f6f16"}
+TRACK = {"dsa": "#0d7f83", "swe": "#a83549", "ai": "#3c5fa3", "fde": "#8f6f16", "ship": "#6a35c9"}
+NAME = {"dsa": "DSA", "swe": "Software engineering", "ai": "AI / ML", "fde": "FDE, SQL and behavioral", "ship": "AI projects"}
+MAP = {"dsa": 108, "swe": 96, "ai": 86, "fde": 66, "ship": 74}  # map heights in mm: two on the first page, three on the second
 SITE = "https://rajryadav4.github.io/interview-roadmap/"
 W = A4[0] - 36 * mm - 12  # frames have 6 pt of padding each side
 
@@ -30,7 +32,8 @@ def style(name, size, lead, color=INK, font=None, **kw):
 
 S = {"h1": style("h1", 21, 26, font=BOLD, spaceAfter=4), "h2": style("h2", 14, 18, font=BOLD, spaceBefore=4, spaceAfter=3), "sub": style("sub", 9.5, 13, MUTED),
      "blk": style("blk", 10.5, 14, font=BOLD), "item": style("item", 9.5, 12.6), "body": style("body", 10, 14.2), "small": style("small", 8.7, 11.8),
-     "right": style("right", 8.7, 13, MUTED, alignment=2), "cell": style("cell", 8.6, 10.8), "step": style("step", 10, 14.2, leftIndent=14, bulletIndent=0)}
+     "right": style("right", 8.7, 13, MUTED, alignment=2), "cell": style("cell", 8.6, 10.8), "step": style("step", 10, 14.2, leftIndent=14, bulletIndent=0),
+     "li": style("li", 8.7, 11.8, leftIndent=9, bulletIndent=0)}
 
 def fix(s):
     if REG == "Helvetica":
@@ -75,7 +78,7 @@ class Notes(Flowable):
     n = 0
 
     def wrap(self, aw, ah):
-        self.width, self.height = aw, min(ah - 4, 260) if ah > 78 else 0
+        self.width, self.height = aw, min(ah - 4, 260) if ah > 60 else 0
         return aw, self.height
 
     def draw(self):
@@ -108,7 +111,7 @@ class Net(Flowable):
         pos = {i: (px + T[i]["pos"][0] / max(cs) * (W - 2 * px), self.height - top - (T[i]["pos"][1] - min(rs)) / (max(rs) - min(rs)) * (self.height - top - bottom)) for i in ids}
         c.setStrokeColor(colors.HexColor("#b9b9b9")); c.setLineWidth(0.8)
         for i in ids:
-            for n in T[i]["needs"]:
+            for n in (n for n in T[i]["needs"] if n in pos):  # a topic can also need one from another map
                 (x1, y1), (x2, y2) = pos[n], pos[i]; d = (x2 - x1) * .42
                 c.bezier(x1, y1, x1 + d, y1, x2 - d, y2, x2, y2)
         col = colors.HexColor(TRACK[self.track])
@@ -143,13 +146,14 @@ def on_page(c, doc):
 
 def front(p):
     f = [Mark("top", "Start here"), Paragraph("Interview-ready by 31 Jan", S["h1"]),
-         Paragraph("29 December 2026 to 31 January 2027. DSA, software engineering, AI / ML, and forward deployed engineer roles.", S["sub"]), Spacer(1, 10)]
+         Paragraph("29 December 2026 to 7 February 2027. DSA, software engineering, AI / ML, and forward deployed engineer roles.", S["sub"]), Spacer(1, 10)]
     vids = len({l["u"] for i in p["items"].values() for l in i["links"] if l["k"] == "watch"})
     f.append(Paragraph(f"<b>{len(p['days'])} days, {sum(d['minutes'] for d in p['days']) // 60} hours, {vids} teaching videos, and all 150 NeetCode problems.</b> "
                        f"Every blue line is a link. The boxes are real form fields, so ticks stay when you save the file. The {a(SITE, 'online tracker')} has the same plan, with an interactive map.", S["body"]))
     f += [Spacer(1, 10), Paragraph("How the days work", S["h2"])]
     for t in ["<b>29 Dec – 13 Jan, 6 hours a day.</b> One subject a day. DSA days follow the NeetCode map. On the other days, the first hour goes back over DSA you've already done.",
-              "<b>14 – 30 Jan, 3 hours a day.</b> Half DSA, half one other subject.", "<b>17, 24 and 31 Jan are mock interviews.</b> 31 Dec is a light day."]:
+              "<b>14 – 30 Jan, 3 hours a day.</b> Half DSA, half one other subject.", "<b>17, 24 and 31 Jan are mock interviews.</b> 31 Dec is a light day.",
+              "<b>1 – 7 Feb, 3 hours a day.</b> AI projects. You build a RAG app and an agent, and add scores to Weatherproof."]:
         f.append(Paragraph(t, S["step"], bulletText="•"))
     f += [Spacer(1, 10), Paragraph("How to work through the problems", S["h2"])]
     for n, t in enumerate(p["method"], 1): f.append(Paragraph(fix(t), S["step"], bulletText=f"{n}."))
@@ -158,12 +162,12 @@ def front(p):
     import re
     md = lambda s: re.sub(r"\[(.+?)\]\((https:[^)]+)\)", lambda m: a(m[2], m[1]), s)
     f.append(Paragraph("<b>DSA:</b> the order follows the " + a("https://neetcode.io/roadmap", "NeetCode roadmap") + ".", S["body"]))
-    for k, name in (("swe", "Software engineering"), ("ai", "AI / ML"), ("fde", "FDE")):
-        f.append(Paragraph(f"<b>{name}:</b> " + md(src[k][0].lower() + src[k][1:]), S["body"]))
+    for k in src:
+        f.append(Paragraph(f"<b>{NAME[k]}:</b> " + md(src[k][0].lower() + src[k][1:]), S["body"]))
     f.append(PageBreak())
-    f += [Mark("maps", "Topic maps"), Paragraph("Topic maps", S["h1"]), Paragraph("Read them left to right. Each topic leads to the ones it's joined to, with the day you start it.", S["sub"]), Spacer(1, 10)]
-    for k, name in (("dsa", "DSA"), ("swe", "Software engineering"), ("ai", "AI / ML"), ("fde", "FDE, SQL and behavioral")):
-        f.append(KeepTogether([Paragraph(name, S["h2"]), Net(p, k, 100 * mm if k in ("dsa", "ai") else 88 * mm), Spacer(1, 10)]))
+    f += [Mark("maps", "Topic maps"), Paragraph("Topic maps", S["h1"]), Paragraph("Read them left to right. Each topic leads to the ones it's joined to, with the day you start it. AI projects also build on the AI / ML map.", S["sub"]), Spacer(1, 10)]
+    for k in p["order"]:
+        f.append(KeepTogether([Paragraph(NAME[k], S["h2"]), Net(p, k, MAP[k] * mm), Spacer(1, 6)]))
     f.append(PageBreak())
     f += [Mark("glance", "Every day at a glance"), Paragraph("Every day at a glance", S["h1"]), Paragraph("Select a day to jump to it.", S["sub"]), Spacer(1, 6)]
     rows = [["", "Day", "What you'll do", "Subject", "Hours"]]
@@ -173,7 +177,7 @@ def front(p):
                      Paragraph(kind, S["cell"]), Paragraph(hm(d["minutes"]), S["cell"])])
     t = Table(rows, colWidths=[8 * mm, 24 * mm, W - 85 * mm, 35 * mm, 18 * mm], repeatRows=1)
     t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.4, RULE), ("FONTNAME", (0, 0), (-1, 0), BOLD), ("FONTSIZE", (0, 0), (-1, 0), 8.6), ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                           ("TOPPADDING", (0, 0), (-1, -1), 3.6), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.6), ("LEFTPADDING", (0, 0), (0, -1), 0)]))
+                           ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5), ("LEFTPADDING", (0, 0), (0, -1), 0)]))
     return f + [t, PageBreak()]
 
 def day(p, d):
@@ -195,7 +199,7 @@ def day(p, d):
             if t["days"][0] != p["days"].index(d) and len(t["days"]) > 1:
                 f += [Paragraph(f'<b>{fix(t["name"])}</b>: see <a href="#{p["days"][t["days"][0]]["date"]}" color="#1a55c4"><u>{p["days"][t["days"][0]]["label"]}</u></a>.', S["small"]), Spacer(1, 5)]; continue
             f.append(KeepTogether([Paragraph(f'<b>{fix(t["name"])}.</b> {fix(t["what"])}', S["small"]), Paragraph(f'<b>{"Spot it" if t["track"] == "dsa" else "Comes up as"}:</b> {fix(t["spot"])}', S["small"])]
-                     + [Paragraph(fix(x), S["small"], bulletText="•") for x in t["remember"]] + [Paragraph("<b>Watch out:</b> " + fix(" ".join(t["watch"])), S["small"]) if t["watch"] else Spacer(1, 0), Spacer(1, 6)]))
+                     + [Paragraph(fix(x), S["li"], bulletText="•") for x in t["remember"]] + [Paragraph("<b>Watch out:</b> " + fix(" ".join(t["watch"])), S["small"]) if t["watch"] else Spacer(1, 0), Spacer(1, 6)]))
     return f + [Notes(), PageBreak()]
 
 if __name__ == "__main__":
