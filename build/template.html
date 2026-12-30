@@ -4,126 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interview roadmap tracker</title>
-<meta name="claude:search" content="A day-by-day interview preparation tracker covering DSA, software engineering and system design, AI/ML and forward deployed engineer interviews. You tick off each day's concepts and problems, write notes on what you learned, and watch progress fill in across a timeline and a treemap of topics. It looks like a newspaper graphics page on a pale pink ground with teal and claret accents. Also known as a study planner, learning tracker or interview prep checklist.">
+<meta name="claude:search" content="A day-by-day study tracker for software engineering, AI/ML and forward deployed engineer interviews. Each day lists videos to watch, LeetCode problems with links, and exercises to tick off. It has an interactive network map of topics like the NeetCode roadmap, a video library by topic, key ideas and tips, and your own notes. Black background with teal, rose, blue and gold.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#271d19);--ink:light-dark(#1a1817,#f4e9e4);--mut:light-dark(#6b5f5a,#b9a8a0);
---line:light-dark(#efc7bd,#3c2d27);--teal:light-dark(#0d7680,#3fb7c2);--claret:light-dark(#990f3d,#e0567f);
---blue:light-dark(#2b4c9b,#7f9df0);--ochre:light-dark(#9a6200,#e0a640);--grey:light-dark(#5d5551,#a89a93);--track:light-dark(#f6cfc5,#3a2b25)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
-a{color:var(--teal)}
-button,input,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header.band{padding-bottom:8px}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
-h1{font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
-h2{font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 12px}
-h3{font-size:17px;margin:0}
-.sub{color:var(--mut);margin:0}
-.save{font-size:13px;color:var(--mut)}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;border:1.5px solid var(--line)}
-nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.stats{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:16px 32px;align-items:center;margin-top:18px}
-.big{font-weight:800;font-size:clamp(44px,7vw,76px);line-height:1}
-.big small{font-size:16px;font-weight:600;color:var(--mut);display:block;margin-top:6px}
-.bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
-.bar .t{height:12px;border-radius:6px;background:var(--track);overflow:hidden}
-.bar .f{height:100%;border-radius:6px}
-.bar b{text-align:right}
-.strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 12px}
-.chip{flex:none;scroll-snap-align:start;width:58px;min-height:78px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;position:relative;overflow:hidden;padding:6px 0 0;text-align:center}
-.chip .fill{position:absolute;left:0;right:0;bottom:0;background:var(--teal);opacity:.25}
-.chip span{position:relative;display:block;font-size:13px;color:var(--mut)}
-.chip strong{position:relative;display:block;font-size:20px;line-height:1.1}
-.chip.today{border-color:var(--claret);border-width:2.5px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip[aria-pressed=true] span{color:var(--bg)}
-.chip.off strong{color:var(--mut)}
-.chip::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--c)}
-.chip em{position:relative;display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--c);margin-top:2px;padding-bottom:4px}
-.chip[aria-pressed=true] em{color:var(--bg)}
-.focus{font-size:16px;font-weight:600;margin:2px 0}
-.focus b{color:var(--c)}
-.phase{flex:none;align-self:stretch;display:flex;align-items:center;font-size:13px;color:var(--mut);writing-mode:vertical-rl;transform:rotate(180deg);padding:0 2px}
-main .wrap{display:grid;gap:20px}
-.dayhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.pn{display:flex;gap:8px}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
-.btn.solid{background:var(--ink);color:var(--bg)}
-.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
-.blk{background:var(--card);border-radius:14px;padding:16px 18px;border-top:6px solid var(--c)}
-.blk .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}
-.tag{font-size:13px;font-weight:600;color:var(--c)}
-.min{font-size:13px;color:var(--mut);white-space:nowrap}
-.it{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.it:last-of-type{border-bottom:0}
-.it input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--c);flex:none;cursor:pointer}
-.it.done span{text-decoration:line-through;color:var(--mut)}
-.links{margin-top:10px;display:grid;gap:4px;font-size:14px}
-.links a{text-decoration:none}
-.links a::before{content:"▶ ";font-size:11px}
-.links a:hover{text-decoration:underline}
-.notes label{font-weight:600;display:block;margin-bottom:6px}
-textarea{width:100%;min-height:120px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:16px;resize:vertical}
-.dayprog{font-size:14px;color:var(--mut)}
-.tm{display:grid;gap:18px}
-.tmrow h3{margin-bottom:8px;color:var(--c)}
-.tiles{display:flex;flex-wrap:wrap;gap:4px}
-.tile{min-height:74px;border-radius:8px;padding:8px 10px;cursor:pointer;border:0;text-align:left;position:relative;overflow:hidden;background:var(--track);display:flex;flex-direction:column;justify-content:space-between;font-size:13px;line-height:1.25}
-.tile .p{position:absolute;inset:0 auto 0 0;background:var(--c);opacity:.9}
-.tile b,.tile i{position:relative;font-style:normal}
-.tile i{color:var(--mut);font-size:12px}
-.tile.full{color:#fff}
-.tile.full i{color:#fff}
-.legend{font-size:14px;color:var(--mut)}
-.jr{display:grid;gap:12px}
-.je{background:var(--card);border-radius:12px;padding:14px 16px}
-.je p{margin:6px 0 0;white-space:pre-wrap}
-.je button{background:none;border:0;padding:0;color:var(--teal);font-weight:600;cursor:pointer;min-height:32px}
-.empty{background:var(--card);border-radius:14px;padding:28px;color:var(--mut)}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.res section{background:var(--card);border-radius:14px;padding:16px 18px}
-.res a{display:block;padding:5px 0;text-decoration:none;border-bottom:1px solid var(--line);font-size:15px}
-.res a:last-child{border-bottom:0}
-input[type=search]{width:100%;max-width:420px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:16px}
-[hidden]{display:none!important}
-.sync{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sbtn{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:13px}
-dialog{max-width:560px;width:calc(100% - 32px);border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:22px 24px}
-dialog::backdrop{background:rgb(0 0 0/.45)}
-dialog ol{padding-left:20px;margin:8px 0}dialog li{margin:4px 0}
-dialog label{display:block;font-weight:600;margin:14px 0 6px}
-dialog input[type=password]{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
-dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-dialog .fine{font-size:13px;color:var(--mut)}
-.err{color:var(--claret);font-weight:600;min-height:1em;margin:8px 0 0}
-@media(max-width:700px){.stats{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:7.5em minmax(0,1fr) 3em}}
-@media(prefers-reduced-motion:no-preference){.bar .f,.chip .fill,.tile .p{transition:all .35s ease}}
-</style>
+__CSS__</style>
 </head>
 <body>
-<header class="band"><div class="wrap">
- <div class="top">
-  <div><h1>Interview-ready by 31 Jan</h1><p class="sub">29 Dec to 31 Jan · one focus a day: DSA, SWE &amp; system design, AI/ML or FDE · <a href="https://rajryadav4.github.io/interview-roadmap/Interview-Ready%20by%2031%20Jan.pdf" target="_blank" rel="noopener">Download the PDF</a></p></div>
-  <div class="sync"><p class="save" id="save">Saving in this browser</p><button class="sbtn" id="syncbtn" hidden>Sync across browsers</button></div>
+<header class="top"><div class="wrap">
+ <div class="bar">
+  <a class="brand" href="#day">Interview-ready by 31 Jan</a>
+  <nav aria-label="Views"><a href="#day" id="nav-day">Day</a><a href="#map" id="nav-map">Map</a><a href="#videos" id="nav-videos">Videos</a><a href="#notes" id="nav-notes">Notes</a></nav>
+  <div class="sync"><span id="save" class="calm" role="status">Saved in this browser</span><a class="btn low" href="https://rajryadav4.github.io/interview-roadmap/Interview-Ready%20by%2031%20Jan.pdf" target="_blank" rel="noopener">PDF</a><button class="btn low" id="syncbtn" hidden>Sync<span>&nbsp;across browsers</span></button></div>
  </div>
- <div class="stats">
-  <div class="big" id="pct">0%<small>of 326 items done</small></div>
-  <div class="bars" id="bars"></div>
- </div>
- <nav aria-label="Views">
-  <a href="#today" id="nav-today">Day</a><a href="#map" id="nav-map">Topic map</a><a href="#journal" id="nav-journal">Notes</a><a href="#resources" id="nav-resources">Videos</a>
- </nav>
+ <div class="meters" id="meters"></div>
 </div></header>
+
+<div class="wrap days" id="days"><div class="strip" id="strip" aria-label="Days"></div><div class="pager"><button class="btn sq" id="prev" aria-label="Previous day">←</button><button class="btn sq" id="next" aria-label="Next day">→</button></div></div>
+
+<main class="wrap">
+ <section id="v-day">
+  <div class="head">
+   <div><p class="mut when"><span id="when"></span><button class="link" id="gotoday">Go to today</button></p><h1 id="dtitle">Today</h1><p class="mut" id="dmeta"></p></div>
+   <button id="mini" aria-label="Open this on the map"></button>
+  </div>
+  <div class="cols">
+   <div>
+    <div id="blocks"></div>
+   </div>
+   <aside>
+    <div class="box"><label for="note">My notes for this day</label>
+     <textarea id="note" placeholder="Write it as if you're explaining it to a friend."></textarea><div id="asks"></div></div>
+    <div class="box" id="ideas"></div>
+   </aside>
+  </div>
+ </section>
+
+ <section id="v-map" hidden style="padding-top:26px">
+  <h1>Map</h1>
+  <p class="mut" id="mapsub" style="margin-top:8px"></p>
+  <div class="tools"><div class="seg" id="maptabs" aria-label="Subject"></div><p class="mut small">Pick a topic to see its videos and problems. Each small dot is one of them, and lights up when you tick it.</p></div>
+  <div class="maprow" id="maprow">
+   <div class="net" id="net"><svg id="svg" role="group" aria-label="Topics and what each one leads to"></svg>
+    <div class="zoom"><button class="btn sq" id="zout" aria-label="Zoom out">−</button><button class="btn sq" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zre">Reset</button></div></div>
+   <aside class="panel" id="panel" aria-label="Topic" hidden></aside>
+  </div>
+ </section>
+
+ <section id="v-videos" hidden style="padding-top:26px">
+  <h1>Videos</h1>
+  <p class="mut" style="margin-top:8px">In the order you'll study them. View counts are from 29 Dec 2026.</p>
+  <div class="find"><div class="seg" id="vtabs" aria-label="Subject"></div><input type="search" id="q" placeholder="Search topics, videos or channels" aria-label="Search videos"><label class="tick"><input type="checkbox" id="hide"> Hide watched</label></div>
+  <div id="vlist"></div>
+ </section>
+
+ <section id="v-notes" hidden style="padding-top:26px">
+  <h1>Notes</h1>
+  <div class="nv">
+   <div>
+    <div class="head" style="align-items:center;margin-bottom:10px"><h2>My notes</h2><button class="btn low" id="copy">Copy all</button></div>
+    <label for="note2" class="mut small" id="n2l" style="display:block;margin-bottom:6px"></label>
+    <textarea id="note2" placeholder="Write it as if you're explaining it to a friend."></textarea><div id="asks2"></div>
+    <div id="olds"></div>
+   </div>
+   <div>
+    <h2>Key ideas and tips</h2>
+    <div class="find" style="margin:10px 0 14px"><div class="seg" id="ktabs" aria-label="Subject"></div><input type="search" id="kq" placeholder="Search the notes" aria-label="Search key ideas"></div>
+    <div id="klist"></div>
+   </div>
+  </div>
+ </section>
+</main>
 
 <dialog id="sd" aria-labelledby="sdh">
  <h2 id="sdh">Sync across browsers</h2>
@@ -132,302 +84,24 @@ dialog .fine{font-size:13px;color:var(--mut)}
   <ol>
    <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token on GitHub</a>. Name it, and pick an expiry after 31 Jan.</li>
    <li>Repository access: <b>Only select repositories</b>, then pick <b>interview-roadmap-data</b>.</li>
-   <li>Permissions, Repository permissions: set <b>Contents</b> to <b>Read and write</b>. Generate the token.</li>
+   <li>Repository permissions: set <b>Contents</b> to <b>Read and write</b>. Generate the token.</li>
    <li>Paste it below.</li>
   </ol>
   <label for="tok">Token</label>
   <input type="password" id="tok" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-  <p class="fine">The token is kept only in this browser and can open only your progress repo.</p>
+  <p class="mut small">The token stays in this browser and can open only that one repo.</p>
   <p class="err" id="sderr" role="alert"></p>
   <div class="row"><button class="btn solid" id="tokgo">Connect</button><button class="btn" data-close>Cancel</button></div>
  </div>
  <div id="sd-on" hidden>
-  <p>This browser syncs with <b>interview-roadmap-data/progress.json</b> on your GitHub. <span id="sdlast"></span></p>
-  <p class="fine">It syncs a few seconds after each change, when you come back to the tab, and every 90 seconds while it's open.</p>
+  <p>This browser syncs with <b>interview-roadmap-data</b> on your GitHub. <span id="sdlast"></span></p>
+  <p class="mut small">It syncs a few seconds after each change, when you come back to the tab, and every 90 seconds while it's open.</p>
   <div class="row"><button class="btn solid" id="syncnow">Sync now</button><button class="btn" id="tokoff">Disconnect this browser</button><button class="btn" data-close>Close</button></div>
  </div>
 </dialog>
 
-<section class="band" style="padding-block:4px 8px"><div class="wrap"><div class="strip" id="strip" aria-label="Days"></div></div></section>
-
-<main class="band" style="padding-top:12px"><div class="wrap">
- <section id="v-today">
-  <div class="dayhead">
-   <div><h2 id="dtitle">Day</h2><p class="focus" id="dfocus"></p><p class="dayprog" id="dprog"></p></div>
-   <div class="pn"><button class="btn" id="prev">← Prev</button><button class="btn" id="gotoday">Today</button><button class="btn solid" id="next">Next →</button></div>
-  </div>
-  <div class="blocks" id="blocks"></div>
-  <div class="notes" style="margin-top:18px">
-   <label for="note">What I learned today · what to redo</label>
-   <textarea id="note" placeholder="e.g. Sliding window: shrink while the window is invalid. Redo Minimum Window Substring on Sunday."></textarea>
-  </div>
- </section>
-
- <section id="v-map" hidden>
-  <h2>Topic map</h2>
-  <p class="legend">Each tile is one day's topic, sized by study time. The colour fills as you tick items. Tap a tile to open that day.</p>
-  <div class="tm" id="tm"></div>
- </section>
-
- <section id="v-journal" hidden>
-  <div class="dayhead"><h2>Notes</h2><button class="btn" id="copy">Copy all notes</button></div>
-  <div class="jr" id="jr"></div>
- </section>
-
- <section id="v-resources" hidden>
-  <h2>Videos and playlists</h2>
-  <p class="legend">Every link was checked as live on 28 Dec 2026.</p>
-  <p><input type="search" id="q" placeholder="Search, e.g. Kafka, DP, RAG"></p>
-  <div class="res" id="res"></div>
- </section>
-</div></main>
-
 <script type="application/json" id="plan">__PLAN__</script>
 <script>
-{
-const P = JSON.parse(document.getElementById("plan").textContent);
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const COL = {dsa:"var(--teal)", swe:"var(--claret)", ai:"var(--blue)", fde:"var(--ochre)", mock:"var(--grey)", review:"var(--grey)"};
-const MAIN = ["dsa","swe","ai","fde"];
-const KEY = "irj31-v2";
-const SHORT = {dsa:"DSA", swe:"SWE", ai:"AI/ML", fde:"FDE", mock:"Mock", review:"Light"};
-const isWarm = b => b.title.startsWith("DSA warm-up");
-let S = {};
-try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
-const day = d => S[d] || (S[d] = {c:{}, n:""});
-const ld = () => { const t = new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); };
-const today = ld();
-const idx = Math.max(0, P.days.findIndex(d => d.date >= today));
-const todayIdx = today < P.days[0].date ? 0 : (today > P.days.at(-1).date ? P.days.length - 1 : idx);
-let cur = todayIdx;
-
-const total = P.days.reduce((a,d) => a + d.blocks.reduce((b,x) => b + x.items.length, 0), 0);
-function dayStats(d){ let n=0,t=0; d.blocks.forEach((b,bi)=>b.items.forEach((_,ii)=>{t++; if(S[d.date]?.c[bi+"-"+ii]) n++;})); return [n,t]; }
-function blockDone(d,bi){ const b=d.blocks[bi]; let n=0; b.items.forEach((_,ii)=>{ if(S[d.date]?.c[bi+"-"+ii]) n++; }); return n/b.items.length; }
-
-function stats(){
-  let done=0; const tr={}; MAIN.forEach(k=>tr[k]=[0,0]);
-  P.days.forEach(d=>d.blocks.forEach((b,bi)=>b.items.forEach((_,ii)=>{
-    const on=!!S[d.date]?.c[bi+"-"+ii]; if(on) done++;
-    if(tr[b.track]){ tr[b.track][1]++; if(on) tr[b.track][0]++; }
-  })));
-  $("pct").innerHTML = Math.round(done/total*100) + "%<small>" + done + " of " + total + " items done</small>";
-  $("bars").innerHTML = MAIN.map(k=>{ const [a,t]=tr[k], p=t?Math.round(a/t*100):0;
-    return `<div class="bar"><span>${esc(P.tracks[k])}</span><div class="t"><div class="f" style="width:${p}%;background:${COL[k]}"></div></div><b>${p}%</b></div>`; }).join("");
-}
-
-function strip(){
-  $("strip").innerHTML = P.days.map((d,i)=>{
-    const [n,t]=dayStats(d), lab=d.label.split(" ");
-    const sep = d.date==="2027-01-14" ? `<div class="phase">Phase 2</div>` : (i===0 ? `<div class="phase">Phase 1</div>` : "");
-    return sep + `<button class="chip${i===todayIdx?" today":""}${d.minutes<=120?" off":""}" id="chip-${i}" data-i="${i}" aria-pressed="${i===cur}" style="--c:${COL[d.focus]}" title="${esc(d.label)} · ${esc(d.focus_name)}: ${esc(d.theme)}"><div class="fill" style="height:${Math.round(n/t*100)}%"></div><span>${lab[0]}</span><strong>${lab[1]}</strong><span>${lab[2]}</span><em>${SHORT[d.focus]}</em></button>`;
-  }).join("");
-}
-function patchChip(i){ const d=P.days[i],[n,t]=dayStats(d),c=$("chip-"+i); if(c) c.querySelector(".fill").style.height=Math.round(n/t*100)+"%"; }
-
-function hm(m){ const h=Math.floor(m/60), r=m%60; return r ? `${h} h ${r} m` : `${h} h`; }
-
-function renderDay(){
-  const d=P.days[cur], st=day(d.date);
-  $("dtitle").textContent = `Day ${d.day} · ${d.label}`;
-  $("dfocus").style.setProperty("--c", COL[d.focus]);
-  $("dfocus").innerHTML = `<b>${esc(d.focus_name)}</b> · ${esc(d.theme)}`;
-  const [n,t]=dayStats(d);
-  $("dprog").textContent = `${d.phase} · ${hm(d.minutes)} · ${n} of ${t} done` + (cur===todayIdx ? " · today" : "");
-  $("blocks").innerHTML = d.blocks.map((b,bi)=>`<article class="blk" style="--c:${COL[b.track]}">
-    <div class="h"><div><div class="tag">${esc(P.tracks[b.track])}</div><h3>${esc(b.title)}</h3></div><span class="min">${hm(b.minutes)}</span></div>
-    ${b.items.map((it,ii)=>{ const on=!!st.c[bi+"-"+ii], id=`c-${d.day}-${bi}-${ii}`;
-      return `<label class="it${on?" done":""}" for="${id}"><input type="checkbox" id="${id}" data-k="${bi}-${ii}" ${on?"checked":""}><span>${esc(it)}</span></label>`; }).join("")}
-    ${b.links.length ? `<div class="links">${b.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join("")}</div>` : ""}
-  </article>`).join("");
-  const ta=$("note"); if (document.activeElement!==ta) ta.value = st.n || "";
-  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed", String(+c.dataset.i===cur)));
-  const ch=$("chip-"+cur), sp=$("strip"); if(ch) sp.scrollLeft = ch.offsetLeft - sp.offsetLeft - sp.clientWidth/2 + ch.clientWidth/2;
-}
-
-function renderMap(){
-  $("tm").innerHTML = MAIN.concat(["mock"]).map(k=>{
-    const tiles=[]; P.days.forEach((d,i)=>d.blocks.forEach((b,bi)=>{ const w=isWarm(b); if((b.track===k && !w) || (k==="mock" && (b.track==="review" || w))) tiles.push([d,i,b,bi]); }));
-    if(!tiles.length) return "";
-    return `<div class="tmrow" style="--c:${COL[k]}"><h3>${k==="mock"?"DSA warm-ups, light day & mocks":esc(P.tracks[k])}</h3><div class="tiles">${tiles.map(([d,i,b,bi])=>{
-      const p=Math.round(blockDone(d,bi)*100);
-      return `<button class="tile${p===100?" full":""}" data-i="${i}" style="flex:${b.minutes} 1 ${Math.max(96,b.minutes*1.4)}px" title="${esc(d.label)}: ${esc(b.title)}"><div class="p" style="width:${p}%"></div><b>${esc(b.title)}</b><i>${esc(d.label)} · ${p}%</i></button>`;
-    }).join("")}</div></div>`;
-  }).join("");
-}
-
-function renderJournal(){
-  const rows=P.days.filter(d=>(S[d.date]?.n||"").trim());
-  $("jr").innerHTML = rows.length ? rows.map(d=>`<div class="je"><button data-i="${P.days.indexOf(d)}">Day ${d.day} · ${esc(d.label)}</button><p>${esc(S[d.date].n)}</p></div>`).join("")
-    : `<div class="empty">No notes yet. Write what you learned under each day and it collects here.</div>`;
-}
-
-function renderRes(){
-  const q=$("q").value.trim().toLowerCase();
-  $("res").innerHTML = P.resources.map(g=>{ const ls=g.links.filter(l=>!q || l.title.toLowerCase().includes(q));
-    return ls.length ? `<section><h3 style="margin-bottom:8px">${esc(g.name)}</h3>${ls.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join("")}</section>` : ""; }).join("") || `<div class="empty">Nothing matches.</div>`;
-}
-
-const VIEWS=["today","map","journal","resources"];
-function route(){
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
-  VIEWS.forEach(x=>{ $("v-"+x).hidden = x!==v; $("nav-"+x).toggleAttribute("aria-current", x===v); if(x===v) $("nav-"+x).setAttribute("aria-current","page"); });
-  if(v==="map") renderMap(); if(v==="journal") renderJournal(); if(v==="resources") renderRes();
-}
-function go(i){ cur=Math.max(0,Math.min(P.days.length-1,i)); if(location.hash!=="#today") location.hash="today"; renderDay(); }
-
-/* persistence: local cache always, plus private per-user db docs when available */
-let db=null, uid=null, synced=false; const timers={}, busy={}, again={}, dirty={};
-function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function persist(date){
-  day(date).t=Date.now(); saveLocal(); dirty[date]=1;
-  if(ghTok){ clearTimeout(ghTimer); ghTimer=setTimeout(()=>{ ghTimer=null; ghSync(); }, 2500); }
-  if(!db||!uid) return;
-  clearTimeout(timers[date]);
-  timers[date]=setTimeout(()=>write(date), 600);
-}
-async function write(date){
-  if(busy[date]){ again[date]=true; return; }
-  busy[date]=true;
-  try{ await db.doc(`data/users/${uid}/v2-${date}`).set({v:2, d:date, c:S[date].c, n:S[date].n||""}); if(!again[date]) delete dirty[date]; $("save").textContent="Saved to your Claude account"; }
-  catch(e){ $("save").textContent="Couldn't save online, kept in this browser"; }
-  busy[date]=false; if(again[date]){ again[date]=false; write(date); }
-}
-
-$("strip").addEventListener("click", e=>{ const c=e.target.closest(".chip"); if(c) go(+c.dataset.i); });
-$("tm").addEventListener("click", e=>{ const c=e.target.closest(".tile"); if(c) go(+c.dataset.i); });
-$("jr").addEventListener("click", e=>{ const c=e.target.closest("button[data-i]"); if(c) go(+c.dataset.i); });
-$("prev").addEventListener("click", ()=>go(cur-1));
-$("next").addEventListener("click", ()=>go(cur+1));
-$("gotoday").addEventListener("click", ()=>go(todayIdx));
-$("blocks").addEventListener("change", e=>{
-  const x=e.target; if(!x.dataset.k) return;
-  const d=P.days[cur], st=day(d.date);
-  if(x.checked) st.c[x.dataset.k]=1; else delete st.c[x.dataset.k];
-  x.closest(".it").classList.toggle("done", x.checked);
-  const [n,t]=dayStats(d); $("dprog").textContent=`${d.phase} · ${hm(d.minutes)} · ${n} of ${t} done`+(cur===todayIdx?" · today":"");
-  patchChip(cur); stats(); persist(d.date);
-});
-$("note").addEventListener("input", e=>{ const d=P.days[cur]; day(d.date).n=e.target.value; persist(d.date); });
-$("q").addEventListener("input", renderRes);
-$("copy").addEventListener("click", async ()=>{
-  const txt=P.days.filter(d=>(S[d.date]?.n||"").trim()).map(d=>`Day ${d.day} · ${d.label}\n${S[d.date].n}`).join("\n\n");
-  try{ await navigator.clipboard.writeText(txt||"No notes yet"); $("copy").textContent="Copied"; }catch(e){ $("copy").textContent="Copy failed"; }
-  setTimeout(()=>$("copy").textContent="Copy all notes", 1800);
-});
-addEventListener("hashchange", route);
-
-/* GitHub sync: progress.json in a private repo, for the copy hosted outside Claude */
-const GH={owner:"rajryadav4", repo:"interview-roadmap-data", path:"progress.json", key:"irj31-gh-token"};
-const ghUrl=`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
-let ghTok=null, ghSha=null, ghTimer=null, ghBusy=false, ghAgain=false, ghLast=0;
-try{ ghTok=localStorage.getItem(GH.key); }catch(e){}
-const b64e=s=>{ const b=new TextEncoder().encode(s); let r=""; for(let i=0;i<b.length;i+=0x8000) r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(r); };
-const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
-const filled=x=>!!x && (Object.keys(x.c||{}).length>0 || !!(x.n||"").trim());
-function ghFetch(method, body, tok=ghTok){
-  return fetch(ghUrl,{method, cache:"no-store", headers:{Authorization:`Bearer ${tok}`, Accept:"application/vnd.github+json",
-    "X-GitHub-Api-Version":"2022-11-28", ...(body?{"Content-Type":"application/json"}:{})}, body:body?JSON.stringify(body):undefined});
-}
-async function ghPull(){
-  const r=await ghFetch("GET");
-  if(r.status===404){ ghSha=null; return {}; }
-  if(!r.ok) throw Object.assign(new Error("pull"),{status:r.status});
-  const j=await r.json(); ghSha=j.sha;
-  try{ const v=JSON.parse(b64d(j.content||"")); return (v&&v.days)||{}; }catch(e){ return {}; }
-}
-function ghMerge(remote){
-  let changed=false, ahead=false;
-  new Set([...Object.keys(remote),...Object.keys(S)]).forEach(dt=>{
-    const r=remote[dt], l=S[dt], rt=r?.t||0, lt=l?.t||0;
-    if(r && rt>lt){ S[dt]={c:{...(r.c||{})}, n:r.n||"", t:rt}; changed=true; }
-    else if(l && (lt>rt || (!r && filled(l)))) ahead=true;
-  });
-  return {changed, ahead};
-}
-function refreshAll(){ stats(); P.days.forEach((_,i)=>patchChip(i)); if(!$("v-today").hidden) renderDay(); else route(); }
-function ghStatus(t){ $("save").textContent=t; }
-async function ghSync(){
-  if(!ghTok) return;
-  if(ghBusy){ ghAgain=true; return; }
-  ghBusy=true; ghStatus("Syncing with GitHub…");
-  try{
-    for(let attempt=0; attempt<3; attempt++){
-      const {changed, ahead}=ghMerge(await ghPull());
-      if(changed){ saveLocal(); refreshAll(); }
-      if(!ahead) break;
-      const days={}, now=Date.now();
-      Object.keys(S).forEach(dt=>{ const x=S[dt]; if(!x.t && filled(x)) x.t=now; if(x.t) days[dt]={c:x.c||{}, n:x.n||"", t:x.t}; });
-      saveLocal();
-      const r=await ghFetch("PUT",{message:"Update progress", content:b64e(JSON.stringify({v:2, days})), ...(ghSha?{sha:ghSha}:{})});
-      if(r.ok){ ghSha=(await r.json()).content.sha; break; }
-      if(r.status===409||r.status===422) continue;
-      throw Object.assign(new Error("push"),{status:r.status});
-    }
-    ghLast=Date.now(); ghStatus("Synced with GitHub");
-  }catch(e){
-    ghStatus([401,403,404].includes(e.status) ? "GitHub sync stopped: the token was refused. Open Sync." : "Offline: saved in this browser, will sync later");
-  }
-  ghBusy=false; if(ghAgain){ ghAgain=false; ghSync(); }
-}
-function sdShow(){
-  $("sd-off").hidden=!!ghTok; $("sd-on").hidden=!ghTok; $("sderr").textContent=""; $("tok").value="";
-  $("sdlast").textContent = ghLast ? `Last synced at ${new Date(ghLast).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}.` : "";
-  $("syncbtn").textContent = ghTok ? "Sync settings" : "Sync across browsers";
-}
-if(!window.claude?.use){
-  $("syncbtn").hidden=false; sdShow();
-  $("syncbtn").addEventListener("click", ()=>{ sdShow(); $("sd").showModal(); });
-  $("sd").addEventListener("click", e=>{ if(e.target.closest("[data-close]")) $("sd").close(); });
-  $("tokgo").addEventListener("click", async ()=>{
-    const t=$("tok").value.trim(); if(!t){ $("sderr").textContent="Paste the token first."; return; }
-    $("tokgo").disabled=true; $("sderr").textContent="Checking…";
-    try{
-      const r=await ghFetch("GET", null, t);
-      if(r.status===401) $("sderr").textContent="GitHub says that token isn't valid. Copy it again.";
-      else if(r.status===403||r.status===404) $("sderr").textContent="That token can't open interview-roadmap-data. Check steps 2 and 3.";
-      else if(!r.ok) $("sderr").textContent="GitHub answered "+r.status+". Try again in a minute.";
-      else { ghTok=t; try{ localStorage.setItem(GH.key,t); }catch(e){} $("sd").close(); sdShow(); ghSync(); }
-    }catch(e){ $("sderr").textContent="Couldn't reach GitHub. Check your connection."; }
-    $("tokgo").disabled=false;
-  });
-  $("syncnow").addEventListener("click", async ()=>{ await ghSync(); sdShow(); });
-  $("tokoff").addEventListener("click", ()=>{ ghTok=null; ghSha=null; try{ localStorage.removeItem(GH.key); }catch(e){} $("sd").close(); sdShow(); ghStatus("Saving in this browser"); });
-  document.addEventListener("visibilitychange", ()=>{
-    if(!ghTok) return;
-    if(document.visibilityState==="visible") ghSync();
-    else if(ghTimer){ clearTimeout(ghTimer); ghTimer=null; ghSync(); }
-  });
-  setInterval(()=>{ if(ghTok && document.visibilityState==="visible") ghSync(); }, 90000);
-  if(ghTok) ghSync();
-}
-
-stats(); strip(); renderDay(); route();
-
-(async ()=>{
-  try{
-    const [d, u] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
-    if(!d||!u) return;
-    const id = await u.id(); if(!id) return;
-    db=d; uid=id;
-    $("save").textContent="Syncing with your Claude account…";
-    db.collection(`data/users/${uid}`).onSnapshot(snap=>{
-      const seen=new Set();
-      snap.docs.forEach(doc=>{ const v=doc.data(); if(!v||!v.d||v.v!==2) return; seen.add(v.d); if(dirty[v.d]) return;
-        const local=day(v.d); local.c={...(v.c||{})};
-        if(!(document.activeElement===$("note") && P.days[cur].date===v.d)) local.n=v.n||"";
-      });
-      if(!snap.metadata?.fromCache){
-        $("save").textContent="Saved to your Claude account";
-        if(!synced){ synced=true; Object.keys(S).forEach(dt=>{ const x=S[dt]; if(!seen.has(dt) && (Object.keys(x.c||{}).length || (x.n||"").trim())) write(dt); }); }
-      }
-      saveLocal(); stats(); P.days.forEach((_,i)=>patchChip(i));
-      if(!$("v-today").hidden) renderDay(); else route();
-    }, ()=>{ $("save").textContent="Saving in this browser"; });
-  }catch(e){ $("save").textContent="Saving in this browser"; }
-})();
-}
-</script>
+__JS__</script>
 </body>
 </html>

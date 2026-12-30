@@ -1,187 +1,208 @@
-"""Renders plan.json into a tickable PDF (one page per day, clickable links)."""
+"""Renders plan.json as a tickable PDF: gen_pdf.py plan.json out.pdf (needs reportlab)."""
 import json
+import os
 import sys
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import (Flowable, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
-                                TableStyle)
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import CondPageBreak, Flowable, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-INK = colors.HexColor("#1a1a1a")
-MUTED = colors.HexColor("#666666")
-RULE = colors.HexColor("#d9d9d9")
-LINK = colors.HexColor("#1a55c4")
+INK, MUTED, RULE, LINK = (colors.HexColor(c) for c in ("#1a1a1a", "#666666", "#d9d9d9", "#1a55c4"))
+TRACK = {"dsa": "#0d7f83", "swe": "#a83549", "ai": "#3c5fa3", "fde": "#8f6f16"}
+SITE = "https://rajryadav4.github.io/interview-roadmap/"
+W = A4[0] - 36 * mm - 12  # frames have 6 pt of padding each side
 
-S = {
-    "h1": ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=22, leading=27, textColor=INK, spaceAfter=4),
-    "h2": ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=INK, spaceAfter=2),
-    "sub": ParagraphStyle("sub", fontName="Helvetica", fontSize=9.5, leading=13, textColor=MUTED),
-    "blk": ParagraphStyle("blk", fontName="Helvetica-Bold", fontSize=10.5, leading=14, textColor=INK),
-    "item": ParagraphStyle("item", fontName="Helvetica", fontSize=9.5, leading=12.5, textColor=INK),
-    "link": ParagraphStyle("link", fontName="Helvetica", fontSize=8.5, leading=11.5, textColor=LINK, leftIndent=8),
-    "body": ParagraphStyle("body", fontName="Helvetica", fontSize=10, leading=14, textColor=INK, alignment=TA_LEFT),
-    "small": ParagraphStyle("small", fontName="Helvetica", fontSize=8.5, leading=11, textColor=MUTED),
-    "cell": ParagraphStyle("cell", fontName="Helvetica", fontSize=8.5, leading=10.5, textColor=INK),
-}
+REG, BOLD = "Helvetica", "Helvetica-Bold"
+FONTS = "/System/Library/Fonts/Supplemental/"
+if os.path.exists(FONTS + "Arial.ttf"):  # covers symbols such as √ and ⁿ, which Helvetica lacks
+    pdfmetrics.registerFont(TTFont("Body", FONTS + "Arial.ttf"))
+    pdfmetrics.registerFont(TTFont("Body-Bold", FONTS + "Arial Bold.ttf"))
+    pdfmetrics.registerFontFamily("Body", normal="Body", bold="Body-Bold", italic="Body", boldItalic="Body-Bold")
+    REG, BOLD = "Body", "Body-Bold"
+
+def style(name, size, lead, color=INK, font=None, **kw):
+    return ParagraphStyle(name, fontName=font or REG, fontSize=size, leading=lead, textColor=color, **kw)
+
+S = {"h1": style("h1", 21, 26, font=BOLD, spaceAfter=4), "h2": style("h2", 14, 18, font=BOLD, spaceBefore=4, spaceAfter=3), "sub": style("sub", 9.5, 13, MUTED),
+     "blk": style("blk", 10.5, 14, font=BOLD), "item": style("item", 9.5, 12.6), "body": style("body", 10, 14.2), "small": style("small", 8.7, 11.8),
+     "right": style("right", 8.7, 13, MUTED, alignment=2), "cell": style("cell", 8.6, 10.8), "step": style("step", 10, 14.2, leftIndent=14, bulletIndent=0)}
+
+def fix(s):
+    if REG == "Helvetica":
+        for a, b in {"ⁿ": "^n", "√": "sqrt ", "→": "->"}.items(): s = s.replace(a, b)
+    return escape(s)
+
+def a(url, text):
+    return f'<a href="{escape(url, {chr(34): "&quot;"})}" color="#1a55c4"><u>{fix(text)}</u></a>'
 
 class Check(Flowable):
-    """A real PDF checkbox (AcroForm) next to a paragraph."""
-    _n = 0
+    """A real PDF checkbox next to a paragraph."""
+    n = 0
 
-    def __init__(self, text, style, width, box=8.5):
+    def __init__(self, text, st="item", width=W, box=8.5):
         super().__init__()
-        Check._n += 1
-        self.name = f"cb{Check._n}"
-        self.box = box
-        self.para = Paragraph(text, style)
-        self.width = width
-        self.gap = box + 6
+        Check.n += 1
+        self.name, self.box, self.w, self.para = f"cb{Check.n}", box, width, Paragraph(text, S[st])
 
     def wrap(self, aw, ah):
-        _, h = self.para.wrap(self.width - self.gap, ah)
+        _, h = self.para.wrap(self.w - self.box - 6, ah)
         self.height = max(h, self.box + 2)
-        return self.width, self.height
+        return self.w, self.height
 
     def draw(self):
-        c = self.canv
-        y = self.height - self.box - 1.5
-        c.acroForm.checkbox(name=self.name, x=0, y=y, size=self.box, buttonStyle="check", borderColor=MUTED,
-                            fillColor=colors.white, textColor=INK, borderWidth=0.8, forceBorder=True, relative=True)
-        self.para.drawOn(c, self.gap, 0)
+        self.canv.acroForm.checkbox(name=self.name, x=0, y=self.height - self.box - 1.6, size=self.box, buttonStyle="check", borderColor=MUTED,
+                                    fillColor=colors.white, textColor=INK, borderWidth=0.8, forceBorder=True, relative=True)
+        self.para.drawOn(self.canv, self.box + 6, 0)
 
 class Box(Flowable):
-    """A bare PDF checkbox for table cells."""
-
-    def __init__(self, size=8):
+    """A bare checkbox for table cells."""
+    def __init__(self, size=8.5):
         super().__init__()
-        Check._n += 1
-        self.name = f"cb{Check._n}"
-        self.size = size
-
-    def wrap(self, aw, ah):
-        return self.size, self.size + 1
+        Check.n += 1
+        self.name, self.width, self.height = f"cb{Check.n}", size, size
 
     def draw(self):
-        self.canv.acroForm.checkbox(name=self.name, x=0, y=0, size=self.size, buttonStyle="check", borderColor=MUTED,
-                                    fillColor=colors.white, textColor=INK, borderWidth=0.8, forceBorder=True,
-                                    relative=True)
+        self.canv.acroForm.checkbox(name=self.name, x=0, y=0, size=self.width, buttonStyle="check", borderColor=MUTED, fillColor=colors.white,
+                                    textColor=INK, borderWidth=0.8, forceBorder=True, relative=True)
 
-def hm(minutes):
-    h, m = divmod(minutes, 60)
-    return f"{h} h {m:02d} m" if m else f"{h} h"
+class Notes(Flowable):
+    """A box to type or write in. It takes the space left on the page, and is left out if there's too little."""
+    n = 0
 
-def link_para(l):
-    return Paragraph(f'› <a href="{escape(l["url"])}" color="#1a55c4"><u>{escape(l["title"])}</u></a>', S["link"])
+    def wrap(self, aw, ah):
+        self.width, self.height = aw, min(ah - 4, 260) if ah > 78 else 0
+        return aw, self.height
 
-def on_page(canvas, doc):
-    canvas.saveState()
-    canvas.setFont("Helvetica", 8)
-    canvas.setFillColor(MUTED)
-    canvas.drawString(18 * mm, 10 * mm, "Interview-Ready by 31 Jan · DSA · SWE · AI/ML · FDE")
-    canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, str(doc.page))
-    canvas.restoreState()
+    def draw(self):
+        if not self.height: return
+        Notes.n += 1
+        c = self.canv; c.setFont(BOLD, 11); c.setFillColor(INK); c.drawString(0, self.height - 12, "My notes")
+        c.acroForm.textfield(name=f"notes{Notes.n}", x=0, y=0, width=self.width, height=self.height - 19, fontName="Helvetica", fontSize=10, borderColor=RULE,
+                             fillColor=colors.white, textColor=INK, borderWidth=0.8, forceBorder=True, relative=True, fieldFlags="multiline", maxlen=4000)
 
-def cover(plan, W):
-    f = [Paragraph("Interview-Ready by 31 Jan", S["h1"]),
-         Paragraph("Daily roadmap for SWE, AI/ML and Forward Deployed Engineer interviews · 29 Dec 2026 → 31 Jan 2027", S["sub"]),
-         Spacer(1, 10)]
-    items = sum(len(b["items"]) for d in plan["days"] for b in d["blocks"])
-    hours = sum(d["minutes"] for d in plan["days"]) / 60
-    f.append(Paragraph(f"<b>{len(plan['days'])} days · {items} checkboxes · {hours:.0f} hours of study.</b> "
-                       "Tick each box as you finish it; the boxes are real form fields, so they stay ticked when you "
-                       "save the file in Preview, Acrobat or Chrome. Every <font color='#1a55c4'><u>blue line</u></font> "
-                       "opens a YouTube video or playlist that was checked as live on 28 Dec 2026.", S["body"]))
-    f.append(Spacer(1, 12))
-    f.append(Paragraph("How the days are built", S["h2"]))
-    f.append(Paragraph("Every day has <b>one focus</b>, so you go deep on a single subject instead of switching between four. "
-                       "On non-DSA days the first hour is a DSA warm-up that only re-solves earlier problems, so you never go "
-                       "more than a day without coding.", S["body"]))
-    f.append(Spacer(1, 6))
-    rows = [["", "29 Dec – 13 Jan (Phase 1 · Learn)", "14 – 31 Jan (Phase 2 · Finish + mocks)"],
-            ["DSA day", "6 h · three new patterns (5 DSA days: arrays → graphs)", "Every day: 1 h DSA · DP, greedy, intervals, bits, then redo weak spots"],
-            ["SWE & system design day", "1 h DSA warm-up + 5 h · OOP & patterns, OS & networks, databases & SD blocks, design problems", "+ 1.5 h · two classic design problems"],
-            ["AI / ML day", "1 h DSA warm-up + 5 h · classic ML, deep learning & LLM training, RAG, agents & evals", "+ 1.5 h · ML / AI system design"],
-            ["FDE · SQL · behavioral day", "1 h DSA warm-up + 5 h · SQL & data modelling; the FDE interview rounds", "+ 1.5 h · Amazon LPs, integrations, client sim, deep dive"],
-            ["Hours", "6 h a day · 31 Dec is a 2 h light day", "2.5 h a day · Sundays 17, 24, 31 Jan are 3 h mock loops"]]
-    t = Table([[Paragraph(c, S["cell"]) for c in r] for r in rows], colWidths=[34 * mm, (W - 34 * mm) / 2, (W - 34 * mm) / 2])
-    t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, RULE), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f4f4f4")),
-                           ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 4),
-                           ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
-    f += [t, Spacer(1, 12), Paragraph("Rules that make this work", S["h2"])]
-    for r in ["Solve each problem yourself first (25 min max), then watch the linked video.",
-              "Re-code one problem a day from memory before you go to bed.",
-              "Keep a mistakes log: problem, why you got stuck, the trick. Review it every Sunday.",
-              "Say system-design and decomposition answers out loud, with a timer.",
-              "If you fall behind, drop a video, never a problem or a mock."]:
-        f.append(Paragraph("• " + r, S["body"]))
+class Mark(Flowable):
+    """An invisible bookmark, so contents entries can jump here."""
+    def __init__(self, key, title, level=0):
+        super().__init__()
+        self.key, self.title, self.level, self.width, self.height = key, title, level, 0, 0
+
+    def draw(self):
+        self.canv.bookmarkHorizontal(self.key, 0, 30)
+        self.canv.addOutlineEntry(self.title, self.key, self.level, self.level == 0)
+
+class Net(Flowable):
+    """One subject's topics as a network, left to right, with the day each one starts."""
+    def __init__(self, plan, track, height):
+        super().__init__()
+        self.plan, self.track, self.width, self.height = plan, track, W, height
+
+    def draw(self):
+        c, T, ids = self.canv, self.plan["topics"], self.plan["order"][self.track]
+        cs, rs = [T[i]["pos"][0] for i in ids], [T[i]["pos"][1] for i in ids]
+        px, top, bottom = 13 * mm, 5 * mm, 13 * mm
+        pos = {i: (px + T[i]["pos"][0] / max(cs) * (W - 2 * px), self.height - top - (T[i]["pos"][1] - min(rs)) / (max(rs) - min(rs)) * (self.height - top - bottom)) for i in ids}
+        c.setStrokeColor(colors.HexColor("#b9b9b9")); c.setLineWidth(0.8)
+        for i in ids:
+            for n in T[i]["needs"]:
+                (x1, y1), (x2, y2) = pos[n], pos[i]; d = (x2 - x1) * .42
+                c.bezier(x1, y1, x1 + d, y1, x2 - d, y2, x2, y2)
+        col = colors.HexColor(TRACK[self.track])
+        for i in ids:
+            x, y = pos[i]; first = self.plan["days"][T[i]["days"][0]]["label"].split(" ", 1)[1]
+            c.setFillColor(colors.white); c.setStrokeColor(colors.white); c.circle(x, y, 7, fill=1)
+            c.setFillColor(col); c.setStrokeColor(col); c.circle(x, y, 4.2, fill=1)
+            lines = T[i]["label"] + [first]
+            for j, t in enumerate(lines):
+                f = BOLD if j < len(lines) - 1 else REG; yy = y - 13.5 - j * 8.6; w = pdfmetrics.stringWidth(t, f, 7.2)
+                c.setFillColor(colors.white); c.rect(x - w / 2 - 1, yy - 1.8, w + 2, 8.4, stroke=0, fill=1)
+                c.setFillColor(INK if f == BOLD else MUTED); c.setFont(f, 7.2); c.drawCentredString(x, yy, t)
+
+def hm(m):
+    h, r = divmod(m, 60)
+    return f"{h} h {r} m" if h and r else f"{h} h" if h else f"{r} m"
+
+def item_text(i):
+    vids = [l for l in i["links"] if l["k"] == "watch"]
+    rest = [a(l["u"], {"lc": "LeetCode", "nc": "NeetCode (free)", "sol": "Solution video"}.get(l["k"], l["n"])) for l in i["links"] if l["k"] != "watch"]
+    out = fix(i["t"]) + (f' <font color="#666666">({i["tag"].lower()})</font>' if i.get("tag") else "")
+    parts = []
+    for j, v in enumerate(vids):
+        parts.append((f"or {v['c']}, " if j else f"{fix(v['c'])}: ") + a(v["u"], v["n"]) + (f" ({v['d']}" + (f", {v['l']}" if v.get("l") else "") + ")" if v.get("d") else ""))
+    parts += rest
+    if not parts: return out
+    return out + ("<br/>" if vids or i["k"] == "do" else "&nbsp;&nbsp; ") + f'<font size="8.7" color="#444444">{" · ".join(parts)}</font>'
+
+def on_page(c, doc):
+    c.saveState(); c.setFont(REG, 8); c.setFillColor(MUTED)
+    c.drawString(18 * mm, 10 * mm, "Interview-ready by 31 Jan"); c.drawRightString(A4[0] - 18 * mm, 10 * mm, str(doc.page)); c.restoreState()
+
+def front(p):
+    f = [Mark("top", "Start here"), Paragraph("Interview-ready by 31 Jan", S["h1"]),
+         Paragraph("29 December 2026 to 31 January 2027. DSA, software engineering, AI / ML, and forward deployed engineer roles.", S["sub"]), Spacer(1, 10)]
+    vids = len({l["u"] for i in p["items"].values() for l in i["links"] if l["k"] == "watch"})
+    f.append(Paragraph(f"<b>{len(p['days'])} days, {sum(d['minutes'] for d in p['days']) // 60} hours, {vids} teaching videos, and all 150 NeetCode problems.</b> "
+                       f"Every blue line is a link. The boxes are real form fields, so ticks stay when you save the file. The {a(SITE, 'online tracker')} has the same plan, with an interactive map.", S["body"]))
+    f += [Spacer(1, 10), Paragraph("How the days work", S["h2"])]
+    for t in ["<b>29 Dec – 13 Jan, 6 hours a day.</b> One subject a day. DSA days follow the NeetCode map. On the other days, the first hour goes back over DSA you've already done.",
+              "<b>14 – 30 Jan, 3 hours a day.</b> Half DSA, half one other subject.", "<b>17, 24 and 31 Jan are mock interviews.</b> 31 Dec is a light day."]:
+        f.append(Paragraph(t, S["step"], bulletText="•"))
+    f += [Spacer(1, 10), Paragraph("How to work through the problems", S["h2"])]
+    for n, t in enumerate(p["method"], 1): f.append(Paragraph(fix(t), S["step"], bulletText=f"{n}."))
+    f += [Spacer(1, 10), Paragraph("Where the order comes from", S["h2"])]
+    src = {k: v for k, v in p["source"].items()}
+    import re
+    md = lambda s: re.sub(r"\[(.+?)\]\((https:[^)]+)\)", lambda m: a(m[2], m[1]), s)
+    f.append(Paragraph("<b>DSA:</b> the order follows the " + a("https://neetcode.io/roadmap", "NeetCode roadmap") + ".", S["body"]))
+    for k, name in (("swe", "Software engineering"), ("ai", "AI / ML"), ("fde", "FDE")):
+        f.append(Paragraph(f"<b>{name}:</b> " + md(src[k][0].lower() + src[k][1:]), S["body"]))
     f.append(PageBreak())
-    f.append(Paragraph(f"All {len(plan['days'])} days at a glance", S["h2"]))
-    f.append(Spacer(1, 4))
-    rows = [["", "Date", "Focus", "Topics", "Hours"]]
-    for d in plan["days"]:
-        main = [b["title"] for b in d["blocks"] if not b["title"].startswith("DSA warm-up")]
-        rows.append([Box(), Paragraph(d["label"], S["cell"]),
-                     Paragraph("<b>" + escape(d["focus_name"]) + "</b><br/>" + escape(d["theme"]), S["cell"]),
-                     Paragraph(escape(" · ".join(main)), S["cell"]), Paragraph(hm(d["minutes"]), S["cell"])])
-    t = Table(rows, colWidths=[6 * mm, 23 * mm, 50 * mm, W - 6 * mm - 23 * mm - 50 * mm - 17 * mm, 17 * mm], repeatRows=1)
-    t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.4, RULE), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f4f4f4")),
-                           ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"), ("FONTSIZE", (0, 0), (-1, 0), 8.5),
-                           ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 2.5),
-                           ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5)]))
-    f += [t, PageBreak()]
-    return f
+    f += [Mark("maps", "Topic maps"), Paragraph("Topic maps", S["h1"]), Paragraph("Read them left to right. Each topic leads to the ones it's joined to, with the day you start it.", S["sub"]), Spacer(1, 10)]
+    for k, name in (("dsa", "DSA"), ("swe", "Software engineering"), ("ai", "AI / ML"), ("fde", "FDE, SQL and behavioral")):
+        f.append(KeepTogether([Paragraph(name, S["h2"]), Net(p, k, 100 * mm if k in ("dsa", "ai") else 88 * mm), Spacer(1, 10)]))
+    f.append(PageBreak())
+    f += [Mark("glance", "Every day at a glance"), Paragraph("Every day at a glance", S["h1"]), Paragraph("Select a day to jump to it.", S["sub"]), Spacer(1, 6)]
+    rows = [["", "Day", "What you'll do", "Subject", "Hours"]]
+    for d in p["days"]:
+        kind = "DSA + " + p["tracks"][d["focus"]] if len(d["dots"]) > 1 else p["short"][d["focus"]]
+        rows.append([Box(), Paragraph(d["label"], S["cell"]), Paragraph(f'<a href="#{d["date"]}" color="#1a55c4"><u>{fix(d["theme"])}</u></a>', S["cell"]),
+                     Paragraph(kind, S["cell"]), Paragraph(hm(d["minutes"]), S["cell"])])
+    t = Table(rows, colWidths=[8 * mm, 24 * mm, W - 85 * mm, 35 * mm, 18 * mm], repeatRows=1)
+    t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.4, RULE), ("FONTNAME", (0, 0), (-1, 0), BOLD), ("FONTSIZE", (0, 0), (-1, 0), 8.6), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                           ("TOPPADDING", (0, 0), (-1, -1), 3.6), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.6), ("LEFTPADDING", (0, 0), (0, -1), 0)]))
+    return f + [t, PageBreak()]
 
-def day_page(plan, d, W):
-    f = [Paragraph(f"Day {d['day']} · {d['label']}", S["h1"]),
-         Paragraph(f"<b>{escape(d['focus_name'])}</b> · {escape(d['theme'])}", S["body"]),
-         Paragraph(f"{d['phase']} · {hm(d['minutes'])} today", S["sub"]), Spacer(1, 8)]
+def day(p, d):
+    kind = f"DSA, then {p['tracks'][d['focus']]}" if len(d["dots"]) > 1 else p["focus"][d["focus"]]
+    title = Table([[Paragraph(fix(d["theme"]), S["h1"]), Check("Day done", "right", 62)]], colWidths=[W - 66, 66])
+    title.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
+    f = [Mark(d["date"], f"{d['label']}: {d['theme']}"), title, Paragraph(f"{d['long']}. {kind}, {hm(d['minutes'])}.", S["sub"]), Spacer(1, 8)]
     for b in d["blocks"]:
-        track = plan["tracks"][b["track"]]
-        head = Table([[Paragraph(f"{escape(track).upper()} · {escape(b['title'])}", S["blk"]),
-                       Paragraph(hm(b["minutes"]), S["small"])]], colWidths=[W - 22 * mm, 22 * mm])
-        head.setStyle(TableStyle([("LINEABOVE", (0, 0), (-1, 0), 0.8, INK), ("ALIGN", (1, 0), (1, 0), "RIGHT"),
-                                  ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                                  ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
-        part = [head]
-        for it in b["items"]:
-            part += [Check(escape(it), S["item"], W), Spacer(1, 2.5)]
-        if b["links"]:
-            part.append(Spacer(1, 1))
-            part += [link_para(l) for l in b["links"]]
-        part.append(Spacer(1, 9))
-        f.append(KeepTogether(part))
-    f.append(Spacer(1, 4))
-    f.append(Paragraph("Notes · what I learned · what to redo", S["blk"]))
-    lines = Table([[""] for _ in range(5)], colWidths=[W], rowHeights=[16] * 5)
-    lines.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.4, RULE)]))
-    f += [lines, Spacer(1, 8), Check("<b>Day complete</b>", S["item"], W), PageBreak()]
-    return f
-
-def resources(plan, W):
-    f = [Paragraph("Resource index", S["h1"]),
-         Paragraph("Every video and playlist used in this plan, grouped by area. All links checked live on 28 Dec 2026.", S["sub"]),
-         Spacer(1, 8)]
-    for g in plan["resources"]:
-        f.append(Paragraph(escape(g["name"]), S["h2"]))
-        f += [link_para(l) for l in g["links"]]
-        f.append(Spacer(1, 8))
-    return f
-
-def main(src, out):
-    plan = json.load(open(src, encoding="utf-8"))
-    doc = SimpleDocTemplate(out, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm,
-                            bottomMargin=16 * mm, title="Interview-Ready by 31 Jan", author="Raj Ranjit Yadav")
-    W = A4[0] - 36 * mm
-    story = cover(plan, W)
-    for d in plan["days"]:
-        story += day_page(plan, d, W)
-    story += resources(plan, W)
-    doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
-    print("checkboxes:", Check._n)
+        name = fix(b["title"]) + (f' <font color="#666666" name="{REG}" size="9">{fix(b["sub"])}</font>' if b["sub"] else "")
+        head = Table([[Paragraph(name, S["blk"]), Paragraph("Optional" if b.get("opt") else hm(b["minutes"]), S["right"])]], colWidths=[W - 26 * mm, 26 * mm])
+        head.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, 0), 0.6, INK), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+        rows = [Check(item_text(p["items"][i])) for i in b["items"]]
+        f.append(KeepTogether([head, Spacer(1, 4), rows[0], Spacer(1, 4)]))
+        for r in rows[1:]: f += [r, Spacer(1, 4)]
+        f.append(Spacer(1, 7))
+    if d["topics"]:
+        f += [CondPageBreak(40 * mm), Paragraph("Key ideas", S["h2"])]
+        for t in (p["topics"][t] for t in d["topics"]):
+            if t["days"][0] != p["days"].index(d) and len(t["days"]) > 1:
+                f += [Paragraph(f'<b>{fix(t["name"])}</b>: see <a href="#{p["days"][t["days"][0]]["date"]}" color="#1a55c4"><u>{p["days"][t["days"][0]]["label"]}</u></a>.', S["small"]), Spacer(1, 5)]; continue
+            f.append(KeepTogether([Paragraph(f'<b>{fix(t["name"])}.</b> {fix(t["what"])}', S["small"]), Paragraph(f'<b>{"Spot it" if t["track"] == "dsa" else "Comes up as"}:</b> {fix(t["spot"])}', S["small"])]
+                     + [Paragraph(fix(x), S["small"], bulletText="•") for x in t["remember"]] + [Paragraph("<b>Watch out:</b> " + fix(" ".join(t["watch"])), S["small"]) if t["watch"] else Spacer(1, 0), Spacer(1, 6)]))
+    return f + [Notes(), PageBreak()]
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    plan = json.load(open(sys.argv[1], encoding="utf-8"))
+    S["small"].leftIndent, S["small"].bulletIndent = 0, 0
+    doc = SimpleDocTemplate(sys.argv[2], pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=17 * mm, title="Interview-ready by 31 Jan", author="Raj Ranjit Yadav")
+    story = front(plan)
+    for d in plan["days"]: story += day(plan, d)
+    doc.build(story[:-1], onFirstPage=on_page, onLaterPages=on_page)
+    print("checkboxes:", Check.n)
