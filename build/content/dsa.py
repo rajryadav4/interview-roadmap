@@ -242,7 +242,7 @@ LEARN = {
  "bits": [("Bits: AND, OR, XOR and shifts", "bits")],
 }
 
-# Phase 1 DSA days, 6 hours each: (date, title, steps). A step is (kind, topic, minutes, items).
+# First part, one subject a day: (day key, title, steps). A step is (kind, topic, minutes, items). plan_data.py explains keys.
 DAYS = [
  ("2026-12-29", "Arrays & Hashing", [
   ("learn", "arrays", 70, "arrays"),
@@ -283,14 +283,15 @@ DAYS = [
   ("learn", "tries", 10, "tries"),
   ("solve", "tries", 95, ["implement-trie-prefix-tree", "design-add-and-search-words-data-structure"]),
   ("stretch", None, 0, ["design-twitter"])]),
- ("2027-01-12", "Backtracking", [
+ ("2027-01-12", "Backtracking, part 1", [
   ("learn", "backtracking", 25, "backtracking"),
-  ("solve", "backtracking", 320, ["subsets", "combination-sum", "combination-sum-ii", "permutations", "subsets-ii",
-                                  "generate-parentheses", "word-search", "letter-combinations-of-a-phone-number"]),
+  ("solve", "backtracking", 140, ["subsets", "combination-sum", "combination-sum-ii", "permutations"])]),
+ ("2027-01-12b", "Backtracking, part 2", [
+  ("solve", "backtracking", 165, ["subsets-ii", "generate-parentheses", "word-search", "letter-combinations-of-a-phone-number"]),
   ("stretch", None, 0, ["palindrome-partitioning", "n-queens", "word-search-ii"])]),
 ]
 
-# Phase 2: a 90-minute DSA session each day except the mock Sundays
+# Second part: a 90-minute DSA session each day except the mocks
 SESSIONS = [
  ("2027-01-14", "Graphs", "Graphs: connected parts and grids", [("learn", "graphs", 70, "graphs-2"),
   ("solve", "graphs", 20, ["number-of-islands"])]),

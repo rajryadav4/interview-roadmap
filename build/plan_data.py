@@ -1,6 +1,9 @@
-"""Builds plan.json: every day, topic, video, problem and note for 29 Dec 2026 to 7 Feb 2027.
+"""Builds plan.json: every day, topic, video, problem and note for 2 Jan to 15 Feb 2027.
 
 Content lives in content/: dsa.py (NeetCode roadmap order), swe.py, ai.py, fde.py, ship.py (AI projects) and tips.py.
+
+Each day has a fixed key: its date in the first version of the plan, with a "b" for the second half of a day that was split.
+Days run in key order from START. Notes and wrap-up ticks are saved by key, so the plan can move without losing them.
 """
 import datetime as dt
 import json
@@ -13,15 +16,16 @@ from content.dsa_videos import VIDEOS
 from content.tips import TIPS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-START, END, PHASE2, PHASE3 = dt.date(2026, 12, 29), dt.date(2027, 2, 7), dt.date(2027, 1, 14), dt.date(2027, 2, 1)
+START, END = dt.date(2027, 1, 2), dt.date(2027, 2, 15)
 MODULES = {"swe": swe, "ai": ai, "fde": fde, "ship": ship}
 
-# Phase 1 days that aren't DSA: (date, subject, slot, DSA topics to review first, or a video to start early)
+# First part, days that aren't DSA: (key, subject, slot, DSA topics to review first, or a video to start early, or nothing)
 OTHER = [("2026-12-30", "swe", "P1-1", ["arrays"]), ("2027-01-02", "ai", "P1-1", ["two-pointers", "stack"]),
          ("2027-01-03", "fde", "P1-1", ["two-pointers", "stack"]), ("2027-01-05", "swe", "P1-2", ["sliding-window", "binary-search"]),
          ("2027-01-07", "ai", "P1-2", ["linked-list"]), ("2027-01-09", "fde", "P1-2", ["trees"]),
-         ("2027-01-11", "ai", "P1-3", ["heap", "tries"]), ("2027-01-13", "swe", "P1-3", "graphs-1")]
-# Phase 2: the subject that follows each DSA session
+         ("2027-01-11", "ai", "P1-3", ["heap", "tries"]), ("2027-01-11b", "ai", "P1-4", None),
+         ("2027-01-13", "swe", "P1-3", "graphs-1"), ("2027-01-13b", "swe", "P1-4", None)]
+# Second part: the subject that follows each DSA session
 ROTATE = {"2027-01-14": ("swe", "P2-1"), "2027-01-15": ("ai", "P2-1"), "2027-01-16": ("fde", "P2-1"), "2027-01-18": ("swe", "P2-2"),
           "2027-01-19": ("ai", "P2-2"), "2027-01-20": ("fde", "P2-2"), "2027-01-21": ("swe", "P2-3"), "2027-01-22": ("ai", "P2-3"),
           "2027-01-23": ("fde", "P2-3"), "2027-01-25": ("swe", "P2-4"), "2027-01-26": ("ai", "P2-4"), "2027-01-27": ("fde", "P2-4"),
@@ -32,8 +36,12 @@ MOCKS = {"2027-01-17": ("Mock: software engineer", ["Two coding problems, 45 min
                         "Decomposition, 45 minutes", "SQL, 30 minutes", "Write down every mistake and what you'd do next time"]),
          "2027-01-31": ("Final mock", ["Coding, system design and behavioral, back to back", "Read through your list of mistakes", "Rest. You're ready."])}
 
-# After the final mock: one AI project slot a day, P3-1 on 1 Feb to P3-7 on 7 Feb
-SHIP = {(PHASE3 + dt.timedelta(days=i)).isoformat(): f"P3-{i + 1}" for i in range((END - PHASE3).days + 1)}
+# After the final mock: one AI project slot a day, then two spare days
+SHIP = {f"2027-02-0{i}": f"P3-{i}" for i in range(1, 8)}
+SPARE = {"2027-02-14": ("Catch up", ["Finish anything you haven't ticked, oldest first", "Solve 3 problems again that you needed the video for",
+                        "Fix what still fails in your projects"]),
+         "2027-02-15": ("Last look", ["Finish anything left from yesterday", "Read your list of mistakes from the three mocks",
+                        "Say your story out loud once, in two minutes", "Open every project link in a private window"])}
 
 ITEMS, TOPICS = {}, {}
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:44].strip("-")
@@ -74,8 +82,8 @@ def dsa_blocks(steps, one=False):
                         "items": [problem(s, True) for s in what]})
     return out
 
-def plain(date, name, title, minutes, texts, track="dsa", kind="review", sub=""):
-    ids = [item(f"{name}-{date[5:]}-{i + 1}", t, kind, track) for i, t in enumerate(texts)]
+def plain(key, name, title, minutes, texts, track="dsa", kind="review", sub=""):
+    ids = [item(f"{name}-{key[5:]}-{i + 1}", t, kind, track) for i, t in enumerate(texts)]
     return {"title": title, "sub": sub, "minutes": minutes, "kind": kind, "track": track, "items": ids}
 
 def topic_blocks(track, slot):
@@ -93,39 +101,41 @@ def build():
     for k, m in MODULES.items(): add_topics(k, m.TOPICS)
     dsa_days, sessions = {d[0]: d for d in dsa.DAYS}, {d[0]: d for d in dsa.SESSIONS}
     other = {d[0]: d for d in OTHER}
-    days = []
-    for i in range((END - START).days + 1):
-        date = START + dt.timedelta(days=i); iso = date.isoformat(); long = f"{date:%A} {date.day} {date:%B}"
-        if iso in dsa_days:
-            _, theme, steps = dsa_days[iso]; one = len({s[1] for s in steps if s[1]}) == 1
+    keys, days = sorted([*dsa_days, *sessions, *other, *MOCKS, *SHIP, *SPARE]), []
+    assert START + dt.timedelta(days=len(keys) - 1) == END, "the days don't fill START to END"
+    for i, key in enumerate(keys):
+        date = START + dt.timedelta(days=i)
+        if key in dsa_days:
+            _, theme, steps = dsa_days[key]; one = len({s[1] for s in steps if s[1]}) == 1
             blocks = dsa_blocks(steps, one)
-            wrap = plain(iso, "wrap", "Wrap up", 15, ["Write each problem's pattern and Big-O in one line", "List the ones you needed the video for. You'll solve them again next time."])
+            wrap = plain(key, "wrap", "Wrap up", 15, ["Write each problem's pattern and Big-O in one line", "List the ones you needed the video for. You'll solve them again next time."])
             stretch = [b for b in blocks if b.get("opt")]
             blocks = [b for b in blocks if not b.get("opt")] + [wrap] + stretch
             focus, dots = "dsa", ["dsa"]
-        elif iso in other:
-            _, focus, slot, after = other[iso]
-            if isinstance(after, str):
-                warm = dsa_blocks([("learn", "graphs", 60, after)])[0]
+        elif key in other:
+            _, focus, slot, after = other[key]
+            if after is None:
+                warm = []
+            elif isinstance(after, str):
+                warm = dsa_blocks([("learn", "graphs", 60, after)])
             else:
                 names = " or ".join(TOPICS[a]["name"] for a in after)
-                warm = plain(iso, "warm", "Warm up", 60, [f"Solve 2 problems again without help, from {names}", "Finish anything left from your last DSA day"], sub="No new topic")
-            blocks, theme, dots = [warm] + topic_blocks(focus, slot), MODULES[focus].THEMES[slot], [focus]
-        elif iso in MOCKS:
-            theme, texts = MOCKS[iso]; focus, dots = "mock", ["mock"]
-            blocks = [plain(iso, "mock", "Do it like the real thing", 180, texts, "mock", "mock")]
-        elif iso in sessions:
-            _, short, _, steps = sessions[iso]; focus, slot = ROTATE[iso]
+                warm = [plain(key, "warm", "Warm up", 60, [f"Solve 2 problems again without help, from {names}", "Finish anything left from your last DSA day"], sub="No new topic")]
+            blocks, theme, dots = warm + topic_blocks(focus, slot), MODULES[focus].THEMES[slot], [focus]
+        elif key in MOCKS:
+            theme, texts = MOCKS[key]; focus, dots = "mock", ["mock"]
+            blocks = [plain(key, "mock", "Do it like the real thing", 180, texts, "mock", "mock")]
+        elif key in sessions:
+            _, short, _, steps = sessions[key]; focus, slot = ROTATE[key]
             rest = topic_blocks(focus, slot); mine = dsa_blocks(steps); extra = [b for b in mine if b.get("opt")]
             blocks = [b for b in mine if not b.get("opt")] + rest + extra
             theme, dots = f"{short} + {MODULES[focus].THEMES[slot]}", ["dsa", focus]
-        elif iso in SHIP:
-            focus, dots, slot = "ship", ["ship"], SHIP[iso]
+        elif key in SHIP:
+            focus, dots, slot = "ship", ["ship"], SHIP[key]
             blocks, theme = topic_blocks(focus, slot), ship.THEMES[slot]
         else:
-            theme, focus, dots = "A light day", "review", ["review"]
-            blocks = [plain(iso, "light", "Look back", 120, ["Solve 3 problems again from Arrays & Hashing, without help", "Read your notes from the last two days",
-                      "Watch the hash map video again if it still feels shaky", "Take the evening off"], "review", "review")]
+            theme, texts = SPARE[key]; focus, dots = "review", ["review"]
+            blocks = [plain(key, "spare", "In this order", 180, texts, "review", "review")]
         topics = []
         for b in blocks:
             for x in b["items"]:
@@ -133,9 +143,9 @@ def build():
                 if t and not b.get("opt"):
                     if t not in topics: topics.append(t)
                     if i not in TOPICS[t]["days"]: TOPICS[t]["days"].append(i)
-        if date < PHASE2: topics.sort(key=lambda t: TOPICS[t]["track"] != focus)
-        days.append({"date": iso, "label": f"{date:%a} {date.day} {date:%b}", "long": long, "focus": focus, "dots": dots, "theme": theme,
-                     "phase": 1 if date < PHASE2 else 2 if date < PHASE3 else 3, "minutes": sum(b["minutes"] for b in blocks), "topics": topics, "blocks": blocks})
+        if key not in sessions: topics.sort(key=lambda t: TOPICS[t]["track"] != focus)
+        days.append({"key": key, "date": date.isoformat(), "label": f"{date:%a} {date.day} {date:%b}", "long": f"{date:%A} {date.day} {date:%B}", "focus": focus,
+                     "dots": dots, "theme": theme, "minutes": sum(b["minutes"] for b in blocks), "topics": topics, "blocks": blocks})
 
     placed = [x for x in ITEMS if x in NC]
     assert len(placed) == len(NC) == 150, "every NeetCode 150 problem must appear once"
@@ -149,9 +159,9 @@ def build():
     study = sorted(TOPICS, key=lambda t: (min(TOPICS[t]["days"]), days[min(TOPICS[t]["days"])]["topics"].index(t)))
     return {"start": START.isoformat(), "end": END.isoformat(),
             "tracks": {"dsa": "DSA", "swe": "SWE", "ai": "AI / ML", "fde": "FDE & SQL", "ship": "AI projects"},
-            "short": {"dsa": "DSA", "swe": "SWE", "ai": "AI/ML", "fde": "FDE", "ship": "Build", "mock": "Mock", "review": "Light"},
+            "short": {"dsa": "DSA", "swe": "SWE", "ai": "AI/ML", "fde": "FDE", "ship": "Build", "mock": "Mock", "review": "Spare"},
             "focus": {"dsa": "DSA day", "swe": "SWE and system design day", "ai": "AI / ML day", "fde": "FDE, SQL and behavioral day",
-                      "ship": "AI projects day", "mock": "Mock interview day", "review": "Light day"},
+                      "ship": "AI projects day", "mock": "Mock interview day", "review": "Spare day"},
             "source": {k: m.SOURCE for k, m in MODULES.items()},
             "order": order, "study": study, "topics": TOPICS, "items": ITEMS, "days": days, "tips": TIPS, "method": dsa.METHOD,
             "count": {k: [x for t in ids for x in TOPICS[t]["items"] if not ITEMS[x].get("opt")] for k, ids in order.items()},

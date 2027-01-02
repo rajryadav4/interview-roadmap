@@ -9,7 +9,7 @@ const hm = m => { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h
 const views = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".0", "") + "M views" : n >= 1e3 ? Math.round(n / 1e3) + "K views" : n + " views";
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-/* ---------- saved progress: c[id] = [1 or 0, when], n[date] = [text, when] ---------- */
+/* ---------- saved progress: c[id] = [1 or 0, when], n[day key] = [text, when]. A day keeps its key when its date moves ---------- */
 const KEY = "irj31-v3";
 let S = {c: {}, n: {}};
 const done = id => !!(S.c[id] && S.c[id][0]);
@@ -103,8 +103,11 @@ function know(id, open) {
     ${t.watch.length ? `<div><h4>Watch out</h4>${list(t.watch)}</div>` : ""}
     ${t.say ? `<div><h4>Say it like this</h4><p>“${esc(t.say)}”</p></div>` : ""}${t.fact ? `<div><h4>Good to know</h4><p>${esc(t.fact)}</p></div>` : ""}</div></details>`;
 }
-const asks = d => (D.find(x => x.date === d)?.dots || []).includes("dsa") ? ["The pattern in one line", "What tripped me up", "Solve again", "Look up"] : ["In one sentence", "What tripped me up", "Go over again", "Look up"];
-const prompts = d => `<div class="asks">${asks(d).map(p => `<button data-ask="${esc(p)}" data-for="${d}">${esc(p)}</button>`).join("")}</div>`;
+const dayOf = k => D.findIndex(d => d.key === k);
+// A note can outlive its day, if the day was dropped from the plan. Show the date it was written for
+const dayName = k => { const d = D[dayOf(k)]; return d ? `${d.label}: ${d.theme}` : new Date(k + "T12:00").toLocaleDateString([], {weekday: "short", day: "numeric", month: "short"}); };
+const asks = k => (D[dayOf(k)]?.dots || []).includes("dsa") ? ["The pattern in one line", "What tripped me up", "Solve again", "Look up"] : ["In one sentence", "What tripped me up", "Go over again", "Look up"];
+const prompts = k => `<div class="asks">${asks(k).map(p => `<button data-ask="${esc(p)}" data-for="${k}">${esc(p)}</button>`).join("")}</div>`;
 
 /* ---------- day view ---------- */
 function renderDay() {
@@ -117,9 +120,9 @@ function renderDay() {
   const at = d.blocks.findIndex(b => b.kind === "solve" && !b.opt);
   $("blocks").innerHTML = d.blocks.map((b, j) => (j === at ? HOW() : "") + `<section class="blk" style="--c:var(--${b.track})"><header>${mixed ? '<i class="dot"></i>' : ""}<h2>${esc(b.title)}</h2>${b.sub ? `<span class="mut">${esc(b.sub)}</span>` : ""}
     <span class="r">${b.kind === "solve" && !b.opt ? `<button class="btn low" data-timer></button>` : ""}<span class="mut">${b.opt ? "Optional" : hm(b.minutes)}</span></span></header>${b.items.map(i => row(i, "d")).join("")}</section>`).join("") + late() + (cur < D.length - 1 ? `<p><button class="btn" data-day="${cur + 1}">Next: ${esc(D[cur + 1].label)}, ${esc(D[cur + 1].theme)}</button></p>` : "");
-  $("note").dataset.note = d.date;
-  if (document.activeElement !== $("note")) $("note").value = noteOf(d.date);
-  $("asks").innerHTML = prompts(d.date);
+  $("note").dataset.note = d.key;
+  if (document.activeElement !== $("note")) $("note").value = noteOf(d.key);
+  $("asks").innerHTML = prompts(d.key);
   $("ideas").innerHTML = d.topics.length ? `<h2>Key ideas</h2>` + d.topics.map((t, j) => know(t, j === 0)).join("") : `<h2>For today</h2>` + P.tips.slice(0, 2).map((x, j) => tip(x, j === 0)).join("");
   document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(+c.dataset.day === cur)));
   mini(); paintTimer();
@@ -319,12 +322,12 @@ function renderVideos() {
 /* ---------- notes ---------- */
 let KT = D[TI].focus in P.order ? D[TI].focus : "dsa", openKnow = null;
 function renderNotes() {
-  const d = D[TI], t = $("note2"); t.dataset.note = d.date;
+  const d = D[TI], t = $("note2"); t.dataset.note = d.key;
   $("n2l").textContent = real >= 0 ? `Today, ${d.label}` : d.label;
-  if (document.activeElement !== t) t.value = noteOf(d.date);
-  $("asks2").innerHTML = prompts(d.date);
-  const old = Object.keys(S.n).filter(k => k !== d.date && noteOf(k).trim()).sort().reverse();
-  $("olds").innerHTML = old.length ? `<h2 style="margin:26px 0 10px">Earlier notes</h2>` + old.map(k => { const i = D.findIndex(x => x.date === k); return `<div class="old">${i >= 0 ? `<button class="link" data-day="${i}">${esc(D[i].label)}: ${esc(D[i].theme)}</button>` : `<b>${esc(new Date(k + "T12:00").toLocaleDateString([], {weekday: "short", day: "numeric", month: "short"}))}</b>`}<p>${esc(noteOf(k))}</p></div>`; }).join("") : `<p class="mut small" style="margin-top:18px">Notes from other days will collect here.</p>`;
+  if (document.activeElement !== t) t.value = noteOf(d.key);
+  $("asks2").innerHTML = prompts(d.key);
+  const old = Object.keys(S.n).filter(k => k !== d.key && noteOf(k).trim()).sort().reverse();
+  $("olds").innerHTML = old.length ? `<h2 style="margin:26px 0 10px">Earlier notes</h2>` + old.map(k => { const i = dayOf(k); return `<div class="old">${i >= 0 ? `<button class="link" data-day="${i}">${esc(dayName(k))}</button>` : `<b>${esc(dayName(k))}</b>`}<p>${esc(noteOf(k))}</p></div>`; }).join("") : `<p class="mut small" style="margin-top:18px">Notes from other days will collect here.</p>`;
   renderKnow();
 }
 function renderKnow() {
@@ -396,7 +399,7 @@ $("hide").addEventListener("change", renderVideos);
 $("kq").addEventListener("input", renderKnow);
 document.addEventListener("toggle", e => { if (e.target.className === "how") try { localStorage.setItem("irj31-how", e.target.open ? "1" : "0"); } catch (x) {} }, true);
 $("copy").addEventListener("click", async () => {
-  const txt = Object.keys(S.n).filter(k => noteOf(k).trim()).sort().map(k => { const d = D.find(x => x.date === k); return `${d ? d.label + ": " + d.theme : k}\n${noteOf(k)}`; }).join("\n\n");
+  const txt = Object.keys(S.n).filter(k => noteOf(k).trim()).sort().map(k => `${dayName(k)}\n${noteOf(k)}`).join("\n\n");
   try { await navigator.clipboard.writeText(txt || "No notes yet"); $("copy").textContent = "Copied"; } catch (e) { $("copy").textContent = "Couldn't copy"; }
   setTimeout(() => $("copy").textContent = "Copy all", 1800);
 });

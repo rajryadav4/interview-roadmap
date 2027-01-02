@@ -173,7 +173,7 @@ TOPICS = [
   watch=["Use the same embedding model for documents and questions. If you change it, embed everything again."],
   say="How much recall can we give up, and how often do the documents change?",
   fact="With a few thousand documents, checking every one is fast enough. You may not need a vector database."),
- dict(id="rag", slot="P1-3", minutes=75, name="RAG", label=["RAG"], needs=["embeddings", "prompting"], pos=(5, 4.2),
+ dict(id="rag", slot="P1-4", minutes=75, name="RAG", label=["RAG"], needs=["embeddings", "prompting"], pos=(5, 4.2),
   items=[("learn", "What RAG is", [V("T-D1OfcDW1M", "What is Retrieval-Augmented Generation (RAG)?", IBM, 7, 2176139)]),
          ("learn", "Build it in 50 lines", [V("f9uAG3AQGWM", "How to Build RAG From Scratch in 50 Lines of Python", "Tech With Tim", 27, 150673)]),
          ("learn", "Ways to make it better", [V("tLMViADvSNE", "Every RAG Strategy Explained in 13 Minutes", "Cole Medin", 13, 182337)]),
@@ -191,7 +191,7 @@ TOPICS = [
   watch=["When an answer is wrong, look at what was retrieved first. That's often the real problem.",
          "Apply permissions during the search, not after it."],
   say="Before I tune anything, I'd write 30 real questions with known answers."),
- dict(id="agents", slot="P1-3", minutes=60, name="Agents & MCP", label=["Agents", "& MCP"], needs=["prompting"], pos=(5, 2.9),
+ dict(id="agents", slot="P1-4", minutes=60, name="Agents & MCP", label=["Agents", "& MCP"], needs=["prompting"], pos=(5, 2.9),
   items=[("learn", "When to build an agent, and when not to", [V("D7_ipDqhtwk", "How We Build Effective Agents", "AI Engineer", 15, 631399)]),
          ("learn", "What to put in the context", [V("BwXremQ-i6I", "Context Engineering for AI Agents", IBM, 10, 410326)]),
          ("learn", "How MCP works", [V("cGuyrANVi4A", "How Model Context Protocol (MCP) actually works", "Google Cloud Tech", 8, 503505)]),
@@ -207,7 +207,7 @@ TOPICS = [
   watch=["Ask a person before anything that can't be undone.", "Text that comes back from a tool can contain instructions. Treat it as data."],
   say="Does this need an agent, or would three fixed steps do?",
   fact="Anthropic released MCP in November 2024. Other AI companies have since adopted it."),
- dict(id="evals", slot="P1-3", minutes=65, name="Evals, safety & cost", label=["Evals &", "safety"], needs=["rag", "agents"], pos=(6, 3.5),
+ dict(id="evals", slot="P1-4", minutes=65, name="Evals, safety & cost", label=["Evals &", "safety"], needs=["rag", "agents"], pos=(6, 3.5),
   items=[("learn", "Evals in 15 minutes", [V("3rlYBCDK0K4", "AI Eval Concepts Explained in 15 Minutes", "Hamel Husain", 14, 70520)]),
          ("learn", "RAG, fine-tuning or a better prompt?", [V("zYGDpG-pTho", "RAG vs Fine-Tuning vs Prompt Engineering", IBM, 13, 761008)]),
          ("learn", "Prompt injection", [V("jrHRe9lSqqA", "What Is a Prompt Injection Attack?", IBM, 11, 317311)]),
@@ -286,7 +286,8 @@ TOPICS = [
   watch=["Sending the whole history every time gets slow and expensive."],
   say="Which matters more here: time to the first word, or cost per answer?"),
 ]
-THEMES = {"P1-1": "Classic machine learning", "P1-2": "Deep learning & LLMs", "P1-3": "Building with LLMs", "P2-1": "Design a recommender",
+THEMES = {"P1-1": "Classic machine learning", "P1-2": "Deep learning & LLMs", "P1-3": "Prompts & embeddings",
+          "P1-4": "RAG, agents & evals", "P2-1": "Design a recommender",
           "P2-2": "Design ranking & ads", "P2-3": "Design fraud checks", "P2-4": "Design a RAG assistant", "P2-5": "Design ChatGPT"}
 SOURCE = ("The order follows [roadmap.sh](https://roadmap.sh/ai-engineer) and the [LLM Course](https://github.com/mlabonne/llm-course). "
           "The design problems follow [Machine Learning Interviews](https://github.com/alirezadir/Machine-Learning-Interviews).")

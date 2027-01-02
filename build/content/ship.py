@@ -1,5 +1,5 @@
-"""AI project topics for 1 to 7 Feb. They follow CodeWithHarry's AI engineer roadmap for 2027, on the parts January doesn't cover:
-the tools around an app, stronger RAG, agent frameworks, and three projects with scores. `needs` can name January topics too."""
+"""AI project topics, for the week after the final mock. They follow CodeWithHarry's AI engineer roadmap for 2027, on the parts the other
+subjects don't cover: the tools around an app, stronger RAG, agent frameworks, and three projects with scores. `needs` can name their topics too."""
 from content.links import READ, V
 
 IBM, TIM = "IBM Technology", "Tech With Tim"
@@ -110,7 +110,7 @@ TOPICS = [
          ("do", "Pick real documents you care about, such as NASA reports or a product manual, and load them with yesterday's code",
           [READ("https://ntrs.nasa.gov/", "NASA: free technical reports")]),
          ("do", "Run your 30 questions three ways: vector only, hybrid, then hybrid with a reranker. Save the scores.", []),
-         ("do", "Put it behind Monday's API, so /ask returns the answer and its sources", []),
+         ("do", "Put it behind your FastAPI app, so /ask returns the answer and its sources", []),
          ("do", "Write the README: what it does, a screenshot, the scores table, and what still fails", [])],
   what="A question-answering app over real documents that shows its sources and its scores. The scores are what set it apart from another \"chat with a PDF\".",
   spot="\"Walk me through a RAG system you built.\"",
@@ -271,4 +271,4 @@ TOPICS = [
 THEMES = {"P3-1": "Python, APIs & Docker", "P3-2": "Better RAG", "P3-3": "Project 1: RAG with scores", "P3-4": "Agent frameworks",
           "P3-5": "Project 2: your MCP agent", "P3-6": "Cost, speed & safety", "P3-7": "Project 3 & launch"}
 SOURCE = ("These seven days follow [CodeWithHarry's AI engineer roadmap for 2027](https://www.youtube.com/watch?v=qi95XCEGgrA), "
-          "on the parts January doesn't cover. Some topics build on the AI / ML map.")
+          "on the parts the other subjects don't cover. Some topics build on the AI / ML map.")

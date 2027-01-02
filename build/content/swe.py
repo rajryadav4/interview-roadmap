@@ -154,7 +154,7 @@ TOPICS = [
             "Reading memory takes nanoseconds, an SSD about 100 microseconds, a trip across the world about 100 milliseconds."],
   watch=["Do the sums only when the answer changes your design."],
   say="Is it worse to show data that's a minute old, or to show an error?"),
- dict(id="building-blocks", slot="P1-3", minutes=55, name="Load balancers, CDNs & caching", label=["Caching &", "load balancing"], needs=["sd-basics"], pos=(4, 3.0),
+ dict(id="building-blocks", slot="P1-4", minutes=55, name="Load balancers, CDNs & caching", label=["Caching &", "load balancing"], needs=["sd-basics"], pos=(4, 3.0),
   items=[("learn", "Load balancing", [V("dBmxNsS3BGE", "Top 6 Load Balancing Algorithms", BBG, 5, 180953)]),
          ("learn", "What a CDN does", [V("RI9np1LWzqw", "What Is A CDN? How Does It Work?", BBG, 4, 399059)]),
          ("learn", "Caching", [V("1NngTUYPdpI", "Caching in System Design Interviews", HI, 30, 300258)]),
@@ -168,7 +168,7 @@ TOPICS = [
   watch=["Say how old the cached data can get, and what clears it."],
   say="If reads outnumber writes 100 to 1, a cache takes most of the load.",
   fact="Phil Karlton's joke: the two hard things in computer science are cache invalidation and naming things."),
- dict(id="scaling", slot="P1-3", minutes=55, name="Scaling data & queues", label=["Scaling", "& queues"], needs=["building-blocks"], pos=(5, 2.6),
+ dict(id="scaling", slot="P1-4", minutes=55, name="Scaling data & queues", label=["Scaling", "& queues"], needs=["building-blocks"], pos=(5, 2.6),
   items=[("learn", "Seven ways to scale a database", [V("_1IKwnbscQU", "7 Must-know Strategies to Scale Your Database", BBG, 9, 300016)]),
          ("learn", "Consistent hashing", [V("zaRkONvyGr8", "What is Consistent Hashing and Where is it used?", "Gaurav Sen", 11, 1100473)]),
          ("learn", "Message queues", [V("1ISRd0bS714", "Message Queues in System Design Interviews", HI, 27, 300967)]),
@@ -181,7 +181,7 @@ TOPICS = [
             "A queue soaks up bursts. The same message can arrive twice, so handling it twice must be harmless."],
   watch=["A replica can be a moment behind, so people may not see their own change.", "One very popular key can overload a shard."],
   say="This can happen a few seconds later, so I'll put it on a queue and reply now."),
- dict(id="bitly", slot="P1-3", minutes=85, name="Design a URL shortener", label=["Design a", "URL shortener"], needs=["scaling"], pos=(6, 2.6),
+ dict(id="bitly", slot="P1-4", minutes=85, name="Design a URL shortener", label=["Design a", "URL shortener"], needs=["scaling"], pos=(6, 2.6),
   items=[("learn", "Eight patterns behind most designs", [V("Rd_2oviGqnA", "8 Patterns to Pass Your System Design Interview", HI, 12, 164875)]),
          ("learn", "Bitly, start to finish (1.5× speed is fine)", [V("iUU4O1sWtJA", "Beginner System Design Interview: Design Bitly", HI, 60, 465977)]),
          ("do", "Close the video and draw it from memory in 30 minutes, then mark what you missed", [READ(HIB + "bitly", "Hello Interview: Bitly")])],
@@ -255,7 +255,8 @@ TOPICS = [
   watch=["Decide what happens when two people change the same file."],
   say="The bytes never pass through my servers. They only handle details and permissions."),
 ]
-THEMES = {"P1-1": "OOP & low-level design", "P1-2": "How computers run & talk", "P1-3": "Databases & system design", "P2-1": "LLD & unit tests",
+THEMES = {"P1-1": "OOP & low-level design", "P1-2": "How computers run & talk", "P1-3": "Databases & system design",
+          "P1-4": "Scaling & a URL shortener", "P2-1": "LLD & unit tests",
           "P2-2": "Design a news feed", "P2-3": "Design chat", "P2-4": "Design Ticketmaster", "P2-5": "Design Dropbox"}
 SOURCE = ("The order follows [roadmap.sh](https://roadmap.sh/computer-science), the [System Design Primer]"
           "(https://github.com/donnemartin/system-design-primer) and [Hello Interview](https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction).")

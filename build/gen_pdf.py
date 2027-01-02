@@ -142,18 +142,20 @@ def item_text(i):
 
 def on_page(c, doc):
     c.saveState(); c.setFont(REG, 8); c.setFillColor(MUTED)
-    c.drawString(18 * mm, 10 * mm, "Interview-ready by 31 Jan"); c.drawRightString(A4[0] - 18 * mm, 10 * mm, str(doc.page)); c.restoreState()
+    c.drawString(18 * mm, 10 * mm, "Interview-ready by 15 Feb"); c.drawRightString(A4[0] - 18 * mm, 10 * mm, str(doc.page)); c.restoreState()
 
 def front(p):
-    f = [Mark("top", "Start here"), Paragraph("Interview-ready by 31 Jan", S["h1"]),
-         Paragraph("29 December 2026 to 7 February 2027. DSA, software engineering, AI / ML, and forward deployed engineer roles.", S["sub"]), Spacer(1, 10)]
+    f = [Mark("top", "Start here"), Paragraph("Interview-ready by 15 Feb", S["h1"]),
+         Paragraph("2 January to 15 February 2027. DSA, software engineering, AI / ML, and forward deployed engineer roles.", S["sub"]), Spacer(1, 10)]
     vids = len({l["u"] for i in p["items"].values() for l in i["links"] if l["k"] == "watch"})
     f.append(Paragraph(f"<b>{len(p['days'])} days, {sum(d['minutes'] for d in p['days']) // 60} hours, {vids} teaching videos, and all 150 NeetCode problems.</b> "
                        f"Every blue line is a link. The boxes are real form fields, so ticks stay when you save the file. The {a(SITE, 'online tracker')} has the same plan, with an interactive map.", S["body"]))
     f += [Spacer(1, 10), Paragraph("How the days work", S["h2"])]
-    for t in ["<b>29 Dec – 13 Jan, 6 hours a day.</b> One subject a day. DSA days follow the NeetCode map. On the other days, the first hour goes back over DSA you've already done.",
-              "<b>14 – 30 Jan, 3 hours a day.</b> Half DSA, half one other subject.", "<b>17, 24 and 31 Jan are mock interviews.</b> 31 Dec is a light day.",
-              "<b>1 – 7 Feb, 3 hours a day.</b> AI projects. You build a RAG app and an agent, and add scores to Weatherproof."]:
+    for t in ["<b>2 – 13 Jan, 6 hours a day.</b> One subject a day. DSA days follow the NeetCode map. On the other days, the first hour goes back over DSA you've already done.",
+              "<b>14 – 19 Jan, about 3 hours a day.</b> Building with LLMs, backtracking and system design, two days each.",
+              "<b>20 Jan – 5 Feb, 3 hours a day.</b> Half DSA, half one other subject.", "<b>23 Jan, 30 Jan and 6 Feb are mock interviews.</b>",
+              "<b>7 – 13 Feb, 3 hours a day.</b> AI projects. You build a RAG app and an agent, and add scores to Weatherproof.",
+              "<b>14 and 15 Feb are spare.</b> Use them to finish anything you missed."]:
         f.append(Paragraph(t, S["step"], bulletText="•"))
     f += [Spacer(1, 10), Paragraph("How to work through the problems", S["h2"])]
     for n, t in enumerate(p["method"], 1): f.append(Paragraph(fix(t), S["step"], bulletText=f"{n}."))
@@ -177,7 +179,7 @@ def front(p):
                      Paragraph(kind, S["cell"]), Paragraph(hm(d["minutes"]), S["cell"])])
     t = Table(rows, colWidths=[8 * mm, 24 * mm, W - 85 * mm, 35 * mm, 18 * mm], repeatRows=1)
     t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.4, RULE), ("FONTNAME", (0, 0), (-1, 0), BOLD), ("FONTSIZE", (0, 0), (-1, 0), 8.6), ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                           ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5), ("LEFTPADDING", (0, 0), (0, -1), 0)]))
+                           ("TOPPADDING", (0, 0), (-1, -1), 1.9), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.9), ("LEFTPADDING", (0, 0), (0, -1), 0)]))
     return f + [t, PageBreak()]
 
 def day(p, d):
@@ -205,7 +207,7 @@ def day(p, d):
 if __name__ == "__main__":
     plan = json.load(open(sys.argv[1], encoding="utf-8"))
     S["small"].leftIndent, S["small"].bulletIndent = 0, 0
-    doc = SimpleDocTemplate(sys.argv[2], pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=17 * mm, title="Interview-ready by 31 Jan", author="Raj Ranjit Yadav")
+    doc = SimpleDocTemplate(sys.argv[2], pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=17 * mm, title="Interview-ready by 15 Feb", author="Raj Ranjit Yadav")
     story = front(plan)
     for d in plan["days"]: story += day(plan, d)
     doc.build(story[:-1], onFirstPage=on_page, onLaterPages=on_page)
